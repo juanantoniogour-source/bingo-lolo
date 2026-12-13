@@ -1,0 +1,4556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bingo 1-50" />
+  <title>Bingo 1-50 · Multijugador Online, Voz y Cartones A4</title>
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <style>
+    /* ==========================================================================
+       1. VARIABLES DE DISEÑO Y ESTILOS BASE (100% AUTOCONTENIDO, SIN CDNs)
+       ========================================================================== */
+    :root {
+      --navy-950: #070d19;
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+      --gold-400: #fbbf24;
+      --gold-500: #f59e0b;
+      --gold-600: #d97706;
+      --gold-100: #fef3c7;
+      --coral-500: #f43f5e;
+      --coral-600: #e11d48;
+      --emerald-400: #34d399;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --radius-lg: 14px;
+      --radius-xl: 20px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--slate-100);
+      color: var(--navy-900);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    /* ==========================================================================
+       2. CABECERA Y NAVEGACIÓN PRINCIPAL
+       ========================================================================== */
+    .app-header {
+      background-color: var(--navy-900);
+      color: var(--white);
+      border-bottom: 1px solid var(--navy-800);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--gold-400), var(--coral-500));
+      color: var(--navy-950);
+      font-weight: 900;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-title span {
+      color: var(--gold-400);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--slate-300);
+      margin-top: 2px;
+    }
+
+    .btn-test-voice {
+      background-color: var(--emerald-400);
+      color: var(--navy-950);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 10px rgba(52, 211, 153, 0.3);
+    }
+
+    .btn-test-voice:hover {
+      background-color: #6ee7b7;
+    }
+
+    .btn-record-studio {
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      color: var(--white);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 12px rgba(236, 72, 153, 0.35);
+    }
+
+    .btn-record-studio:hover {
+      filter: brightness(1.07);
+    }
+
+    .nav-tabs {
+      display: flex;
+      background-color: var(--navy-950);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--navy-800);
+      gap: 4px;
+    }
+
+    .nav-tab-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      background: transparent;
+      color: var(--slate-300);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .nav-tab-btn:hover {
+      color: var(--white);
+    }
+
+    .nav-tab-btn.active {
+      background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+      color: var(--navy-950);
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+    }
+
+    /* ==========================================================================
+       3. CONTENEDOR PRINCIPAL Y GRID DEL MODO JUEGO
+       ========================================================================== */
+    .main-container {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 16px 32px;
+      flex: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-box {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card-box:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ==========================================================================
+       4. BOLA ACTUAL Y CONTROLES DE EXTRACCIÓN
+       ========================================================================== */
+    .ball-card {
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ball-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--navy-900), var(--gold-500), var(--coral-500));
+    }
+
+    .ball-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--slate-500);
+    }
+
+    .speaking-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--emerald-100);
+      color: #065f46;
+      border: 1px solid var(--emerald-400);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      text-transform: none;
+    }
+
+    .wave-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .wave-bars span {
+      width: 2.5px;
+      height: 100%;
+      background: var(--emerald-600);
+      border-radius: 2px;
+      animation: wavePulse 0.55s ease-in-out infinite;
+    }
+
+    .wave-bars span:nth-child(2) { animation-delay: 0.12s; }
+    .wave-bars span:nth-child(3) { animation-delay: 0.24s; }
+
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
+    }
+
+    .progress-pill {
+      background: var(--slate-100);
+      color: var(--slate-700);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .ball-visual-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 14px;
+    }
+
+    .ball-outer {
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #1e293b, #070d19);
+      border: 8px solid var(--gold-400);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .ball-inner {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 3px 8px rgba(15, 23, 42, 0.18);
+    }
+
+    .ball-number-text {
+      font-size: 54px;
+      font-weight: 900;
+      color: var(--navy-900);
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    @keyframes ballPop {
+      0% { transform: scale(0.55) rotate(-12deg); opacity: 0.3; }
+      70% { transform: scale(1.06) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .anim-ball-pop {
+      animation: ballPop 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .ball-status-line {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--slate-600);
+      min-height: 22px;
+      margin-bottom: 14px;
+    }
+
+    .draw-actions-row {
+      display: grid;
+      grid-template-columns: 3fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-draw-main {
+      background: linear-gradient(135deg, var(--coral-500), var(--coral-600));
+      color: var(--white);
+      font-size: 18px;
+      font-weight: 900;
+      padding: 15px 14px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(244, 63, 94, 0.3);
+    }
+
+    .btn-draw-main:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--coral-600), #be123c);
+    }
+
+    .btn-draw-main:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-repeat-ball {
+      background: var(--slate-100);
+      color: var(--navy-900);
+      border: 1.5px solid var(--slate-300);
+      border-radius: 16px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-weight: 800;
+      font-size: 11px;
+    }
+
+    .btn-repeat-ball:hover {
+      background: var(--slate-200);
+    }
+
+    .recent-wrap {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--slate-200);
+    }
+
+    .recent-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--slate-500);
+      margin-bottom: 8px;
+    }
+
+    .recent-balls-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+    }
+
+    .mini-ball {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 15px;
+      background: var(--gold-100);
+      color: var(--navy-900);
+      border: 2px solid var(--gold-500);
+    }
+
+    .mini-ball.latest {
+      background: var(--coral-500);
+      color: var(--white);
+      border-color: var(--coral-600);
+      transform: scale(1.08);
+    }
+
+    /* ==========================================================================
+       5. CONTROLES DE VOZ, AUTOMÁTICO, CELEBRACIÓN Y COMPROBADOR
+       ========================================================================== */
+    .section-heading {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--navy-900);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .voice-status-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--emerald-100);
+      color: #065f46;
+      border: 1px solid var(--emerald-400);
+    }
+
+    .voice-status-badge.muted {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+
+    .control-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 440px) {
+      .control-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--slate-500);
+      margin-bottom: 4px;
+    }
+
+    .form-select, .form-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1.5px solid var(--slate-300);
+      background: var(--slate-50);
+      color: var(--navy-900);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .form-select:focus, .form-input:focus {
+      outline: none;
+      border-color: var(--gold-500);
+      background: var(--white);
+    }
+
+    .auto-box {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-auto {
+      flex: 1;
+      min-width: 165px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--navy-900);
+      color: var(--white);
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn-auto.running {
+      background: var(--emerald-600);
+    }
+
+    .celebration-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .btn-celeb {
+      padding: 12px 8px;
+      border-radius: 16px;
+      font-weight: 900;
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-celeb small {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .btn-linea {
+      background: linear-gradient(180deg, var(--gold-400), var(--gold-500));
+      color: var(--navy-950);
+    }
+
+    .btn-bingo {
+      background: linear-gradient(180deg, var(--emerald-500), var(--emerald-600));
+      color: var(--white);
+    }
+
+    .btn-reset {
+      background: var(--white);
+      color: var(--coral-600);
+      border: 2px solid #fecdd3;
+    }
+
+    .btn-reset.confirm-state {
+      background: var(--coral-600);
+      color: var(--white);
+      border-color: var(--coral-600);
+    }
+
+    /* Comprobador Rápido */
+    .verify-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-verify {
+      background: var(--navy-900);
+      color: var(--white);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 0 16px;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    .verify-result-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--slate-300);
+      background: var(--slate-50);
+    }
+
+    .verify-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .verify-cell {
+      text-align: center;
+      padding: 6px 2px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 14px;
+      background: var(--white);
+      border: 1.5px solid var(--slate-300);
+      color: var(--slate-700);
+    }
+
+    .verify-cell.hit {
+      background: var(--emerald-500);
+      border-color: var(--emerald-600);
+      color: var(--white);
+    }
+
+    /* ==========================================================================
+       6. TABLERO DE NÚMEROS DEL 1 AL 50 (5 FILAS x 10 COLUMNAS)
+       ========================================================================== */
+    .board-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .board-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--navy-900);
+    }
+
+    .board-sub {
+      font-size: 12px;
+      color: var(--slate-500);
+    }
+
+    .counters-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .counter-pill {
+      padding: 6px 12px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid var(--slate-200);
+      background: var(--slate-50);
+    }
+
+    .counter-pill.gold {
+      background: var(--gold-100);
+      border-color: var(--gold-400);
+    }
+
+    .counter-pill span {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--slate-600);
+    }
+
+    .counter-pill strong {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--navy-900);
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--slate-600);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1.5px solid var(--slate-300);
+      background: var(--slate-100);
+    }
+
+    .legend-dot.drawn {
+      background: var(--gold-400);
+      border-color: var(--gold-600);
+    }
+
+    .legend-dot.latest {
+      background: var(--coral-500);
+      border-color: var(--coral-600);
+    }
+
+    .numbers-grid-50 {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .numbers-grid-50 {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+      }
+    }
+
+    .num-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 2px solid var(--slate-200);
+      background: var(--slate-50);
+      color: var(--slate-500);
+      font-size: 19px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: transform 0.18s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .num-cell.drawn {
+      background: linear-gradient(145deg, var(--gold-400), var(--gold-500));
+      border-color: var(--gold-600);
+      color: var(--navy-950);
+      box-shadow: 0 3px 8px rgba(245, 158, 11, 0.28);
+    }
+
+    .num-cell.latest {
+      background: linear-gradient(145deg, var(--coral-500), var(--coral-600));
+      border-color: #9f1239;
+      color: var(--white);
+      transform: scale(1.06);
+      box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.28);
+      z-index: 2;
+    }
+
+    /* ==========================================================================
+       7. GENERADOR DE CARTONES A4 (2 COLUMNAS x 5 FILAS = 10 CARTONES POR HOJA)
+       ========================================================================== */
+    .print-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .print-controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .btn-print-a4 {
+      background: linear-gradient(135deg, var(--coral-500), var(--coral-600));
+      color: var(--white);
+      font-weight: 900;
+      font-size: 14px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(244, 63, 94, 0.28);
+    }
+
+    .btn-pdf-download {
+      background: linear-gradient(135deg, var(--emerald-500), var(--emerald-600));
+      color: var(--white);
+      font-weight: 900;
+      font-size: 14px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-pdf-download:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-html-download {
+      background: var(--navy-900);
+      color: var(--gold-400);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 10px 15px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1.5px solid var(--navy-800);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-html-download:hover {
+      background: var(--navy-800);
+    }
+
+    .print-feedback-bar {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .print-feedback-bar.warn {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .print-feedback-bar.ok {
+      background: var(--emerald-100);
+      border-color: var(--emerald-400);
+      color: #065f46;
+    }
+
+    .a4-scroll-wrap {
+      overflow-x: auto;
+      padding-bottom: 16px;
+    }
+
+    .a4-page {
+      width: 210mm;
+      height: 297mm;
+      padding: 8mm;
+      background: var(--white);
+      margin: 0 auto 24px auto;
+      box-shadow: var(--shadow-lg);
+      border-radius: 6px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      gap: 4.5mm;
+    }
+
+    .bingo-ticket {
+      border: 1.6pt solid var(--navy-900);
+      border-radius: 6px;
+      padding: 2.5mm 3mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--white);
+      position: relative;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .ticket-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1pt solid var(--slate-300);
+      padding-bottom: 1.5mm;
+      margin-bottom: 1.5mm;
+    }
+
+    .ticket-event {
+      font-size: 9pt;
+      font-weight: 900;
+      color: var(--navy-900);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 68%;
+    }
+
+    .ticket-serial {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 8.5pt;
+      font-weight: 900;
+      background: var(--navy-900);
+      color: var(--gold-400);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .ticket-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 1.8mm;
+      flex: 1;
+    }
+
+    .ticket-cell {
+      border: 1.2pt solid var(--navy-900);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16pt;
+      font-weight: 900;
+      color: var(--navy-900);
+      background: #fffbeb;
+    }
+
+    .ticket-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 6.8pt;
+      font-weight: 700;
+      color: var(--slate-600);
+      margin-top: 1.5mm;
+    }
+
+    /* Estilo Blanco y Negro (Ahorro de tinta) */
+    .a4-page.bw-mode .ticket-serial {
+      background: var(--white);
+      color: #000000;
+      border: 1pt solid #000000;
+    }
+
+    .a4-page.bw-mode .ticket-cell {
+      background: var(--white);
+      color: #000000;
+      border-color: #000000;
+    }
+
+    .a4-page.bw-mode .bingo-ticket {
+      border-color: #000000;
+    }
+
+    /* ==========================================================================
+       8. BANNER DE CELEBRACIÓN FLOTANTE
+       ========================================================================== */
+    .celebration-toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: var(--navy-900);
+      color: var(--white);
+      border: 3px solid var(--gold-400);
+      border-radius: 20px;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow-lg);
+      max-width: 92vw;
+    }
+
+    .celebration-toast h4 {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--gold-400);
+      line-height: 1.1;
+    }
+
+    .celebration-toast p {
+      font-size: 13px;
+      color: var(--slate-200);
+    }
+
+    /* ==========================================================================
+       9. REGLAS ESTRICTAS DE IMPRESIÓN A4 VERTICAL (10 CARTONES POR HOJA)
+       ========================================================================== */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .main-container {
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      #section-cards {
+        display: block !important;
+      }
+
+      .a4-scroll-wrap {
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+
+      .a4-page {
+        width: 194mm !important;
+        height: 280mm !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        grid-template-rows: repeat(5, 1fr) !important;
+        gap: 4mm !important;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .a4-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+
+    /* ==========================================================================
+       10. ESTUDIO DE VOZ PERSONALIZADA (MODAL MÓVIL / DESKTOP)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 13, 25, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .studio-modal {
+      background: var(--white);
+      color: var(--navy-900);
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      border-radius: 22px;
+      border: 1px solid var(--slate-200);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .studio-header {
+      background: var(--navy-900);
+      color: var(--white);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .studio-header h3 {
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .studio-close-btn {
+      background: var(--navy-800);
+      color: var(--slate-200);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .studio-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .studio-info-banner {
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      color: #4c1d95;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .studio-progress-card {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .studio-progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 7px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--slate-200);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #a855f7, #ec4899, var(--emerald-500));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .studio-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--slate-100);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .studio-tab-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: transparent;
+      color: var(--slate-600);
+    }
+
+    .studio-tab-btn.active {
+      background: var(--white);
+      color: var(--navy-900);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .teleprompter-card {
+      background: linear-gradient(160deg, var(--navy-900), var(--navy-950));
+      color: var(--white);
+      border-radius: 18px;
+      padding: 20px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+      border: 2px solid var(--navy-800);
+    }
+
+    .teleprompter-step {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold-400);
+      margin-bottom: 6px;
+    }
+
+    .teleprompter-word {
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin: 4px 0;
+      color: var(--white);
+    }
+
+    .teleprompter-hint {
+      font-size: 13px;
+      color: var(--slate-300);
+      margin-bottom: 16px;
+    }
+
+    .mic-record-btn {
+      background: linear-gradient(135deg, var(--coral-500), var(--coral-600));
+      color: var(--white);
+      font-size: 15px;
+      font-weight: 900;
+      padding: 13px 22px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(244, 63, 94, 0.4);
+      margin-bottom: 14px;
+    }
+
+    .mic-record-btn.recording {
+      background: var(--emerald-500);
+      box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.3);
+    }
+
+    .studio-nav-controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-studio-sm {
+      background: var(--navy-800);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+
+    .btn-studio-sm:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .pieces-chips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .piece-chip {
+      background: var(--slate-100);
+      border: 1.5px solid var(--slate-300);
+      color: var(--navy-900);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .piece-chip.recorded {
+      background: var(--emerald-100);
+      border-color: var(--emerald-500);
+      color: #065f46;
+    }
+
+    .piece-chip.current {
+      border-color: var(--gold-500);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+    }
+
+    .individual-grid-50 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    .indiv-num-btn {
+      background: var(--slate-100);
+      border: 1.5px solid var(--slate-300);
+      border-radius: 12px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--navy-900);
+    }
+
+    .indiv-num-btn.has-rec {
+      background: var(--emerald-100);
+      border-color: var(--emerald-500);
+      color: #065f46;
+    }
+
+    .indiv-num-btn.is-rec-now {
+      background: var(--coral-600);
+      border-color: var(--coral-600);
+      color: var(--white);
+    }
+
+    .studio-footer {
+      padding: 12px 20px;
+      background: var(--slate-50);
+      border-top: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       11. MODO MULTIJUGADOR ONLINE POR CÓDIGO DE SALA (DATOS MÓVILES / INTERNET)
+       ========================================================================== */
+    .btn-online-nav {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: var(--white);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-online-nav.connected {
+      background: linear-gradient(135deg, var(--emerald-500), var(--emerald-600));
+      box-shadow: 0 3px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .multiplayer-lobby-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 780px) {
+      .multiplayer-lobby-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .room-code-banner {
+      background: linear-gradient(135deg, var(--navy-900), var(--navy-800));
+      color: var(--white);
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border: 2px solid var(--gold-400);
+      box-shadow: var(--shadow-md);
+    }
+
+    .room-code-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      background: var(--gold-400);
+      color: var(--navy-950);
+      padding: 6px 16px;
+      border-radius: 12px;
+      display: inline-block;
+    }
+
+    .player-ticket-card {
+      background: var(--white);
+      border: 3px solid var(--navy-900);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+      max-width: 540px;
+      margin: 0 auto 18px;
+    }
+
+    .player-ticket-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .player-num-btn {
+      aspect-ratio: 1 / 0.88;
+      border-radius: 14px;
+      border: 2.5px solid var(--navy-900);
+      background: #fffbeb;
+      color: var(--navy-900);
+      font-size: 24px;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+    }
+
+    .player-num-btn.marked {
+      background: linear-gradient(145deg, var(--emerald-500), var(--emerald-600));
+      border-color: #065f46;
+      color: var(--white);
+      transform: scale(0.97);
+    }
+
+    .player-num-btn.drawn-hint:not(.marked) {
+      border-color: var(--coral-500);
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.25);
+    }
+
+    .players-list-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .player-chip {
+      background: var(--slate-100);
+      border: 1.5px solid var(--slate-300);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy-900);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .player-chip.is-me {
+      background: var(--gold-100);
+      border-color: var(--gold-500);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Elemento de audio HTML5 dedicado para la capa 2 de voz TTS en español -->
+  <audio id="tts-fallback-audio" preload="none" referrerpolicy="no-referrer"></audio>
+
+  <!-- CABECERA PRINCIPAL -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-badge">50</div>
+        <div>
+          <h1 class="brand-title">BINGO <span>1–50</span></h1>
+          <p class="brand-sub">10 números por cartón · Línea (5 en fila) y Bingo (10)</p>
+        </div>
+        <button id="btn-test-voice" type="button" class="btn-test-voice" onclick="testVoiceAudio()">
+          <span>🔊</span>
+          <span id="test-voice-label">Probar Voz</span>
+        </button>
+        <button id="btn-open-studio" type="button" class="btn-record-studio" onclick="openVoiceStudio()">
+          <span>🎙️</span>
+          <span>Grabar Mi Voz</span>
+        </button>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Modos de la aplicación">
+        <button id="tab-game" type="button" class="nav-tab-btn active" onclick="switchTab('game')">
+          <span>🎱</span>
+          <span>Bombo y Tablero (1-50)</span>
+        </button>
+        <button id="tab-online" type="button" class="nav-tab-btn" onclick="switchTab('online')">
+          <span>🌐</span>
+          <span id="tab-online-label">Jugar Online (Sala)</span>
+        </button>
+        <button id="tab-cards" type="button" class="nav-tab-btn" onclick="switchTab('cards')">
+          <span>🖨️</span>
+          <span>Imprimir Cartones A4</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-container">
+
+    <!-- =====================================================================
+         SECCIÓN 1: MODO JUEGO (BINGO 1 AL 50)
+         ===================================================================== -->
+    <section id="section-game" class="no-print">
+      <div id="host-room-banner" class="room-code-banner hidden">
+        <div>
+          <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--gold-400); letter-spacing:0.05em;">
+            🌐 Sala Multijugador Activa · Ronda #<span id="host-round-num">1</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; margin-top:4px; flex-wrap:wrap;">
+            <span id="host-room-code-display" class="room-code-pill">------</span>
+            <span style="font-size:13px; color:var(--slate-200);">
+              Participantes conectados: <strong id="host-players-count" style="color:var(--emerald-400);">0</strong>
+            </span>
+          </div>
+          <div id="host-players-list" class="players-list-pills"></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-test-voice" onclick="copyRoomInviteLink()">
+            <span>📋</span>
+            <span id="btn-copy-room-label">Copiar Código / Enlace</span>
+          </button>
+          <button type="button" class="btn-studio-sm" style="background:var(--coral-600); padding:9px 14px;" onclick="leaveOnlineRoom()">
+            Salir de Sala
+          </button>
+        </div>
+      </div>
+
+      <div class="game-layout">
+
+        <!-- COLUMNA IZQUIERDA: BOLA ACTUAL, VOZ, AUTOMÁTICO Y COMPROBADOR -->
+        <div>
+          <!-- Tarjeta de Bola Actual -->
+          <div class="card-box ball-card">
+            <div class="ball-card-top">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span>Bola Extraída</span>
+                <span id="speaking-indicator" class="speaking-pill hidden">
+                  <span class="wave-bars"><span></span><span></span><span></span></span>
+                  Cantando
+                </span>
+              </div>
+              <span id="progress-pill" class="progress-pill">0 / 50 · 50 restantes</span>
+            </div>
+
+            <div class="ball-visual-wrap">
+              <div id="ball-outer" class="ball-outer">
+                <div class="ball-inner">
+                  <span id="current-ball-number" class="ball-number-text">--</span>
+                </div>
+              </div>
+            </div>
+
+            <p id="ball-status-text" class="ball-status-line">
+              Pulsa «SACAR BOLA» o la barra espaciadora
+            </p>
+
+            <div class="draw-actions-row">
+              <button id="btn-draw" type="button" class="btn-draw-main" onclick="drawNextBall()">
+                <span>🎱</span>
+                <span>SACAR BOLA</span>
+              </button>
+              <button id="btn-repeat" type="button" class="btn-repeat-ball" onclick="repeatCurrentBall()" title="Repetir último número">
+                <span style="font-size:18px;">🔊</span>
+                <span>REPETIR</span>
+              </button>
+            </div>
+
+            <div class="recent-wrap">
+              <span class="recent-label">Últimas 5 bolas extraídas</span>
+              <div id="recent-balls-container" class="recent-balls-row">
+                <span style="font-size:12px; color:var(--slate-500);">Aún no ha salido ningún número</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Configuración de Voz y Modo Automático -->
+          <div class="card-box">
+            <div class="section-heading">
+              <span>🎙️ Voz en Español y Automático</span>
+              <button id="btn-mute" type="button" class="voice-status-badge" onclick="toggleMute()">
+                Voz Activa
+              </button>
+            </div>
+
+            <div class="control-grid-2">
+              <div>
+                <label class="field-label" for="voice-engine-select">Motor de Voz</label>
+                <select id="voice-engine-select" class="form-select" onchange="onVoiceEngineChange(this.value)">
+                  <option value="auto" selected>Voz del Sistema (Español)</option>
+                  <option value="custom">🎙️ Mi Voz Grabada (Local)</option>
+                  <option value="browser">Voz del Navegador (es-ES)</option>
+                  <option value="online">Voz Online Español</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="voice-volume-range">
+                  Volumen: <span id="volume-pct-text">100%</span>
+                </label>
+                <input id="voice-volume-range" type="range" min="0.2" max="1" step="0.1" value="1"
+                  oninput="updateVolume(this.value)" style="width:100%; margin-top:8px; accent-color:var(--emerald-500);">
+              </div>
+            </div>
+
+            <div class="auto-box">
+              <button id="btn-auto-toggle" type="button" class="btn-auto" onclick="toggleAutoMode()">
+                <span id="auto-icon">▶</span>
+                <span id="auto-label">Modo Automático</span>
+              </button>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <label class="field-label" for="auto-interval-select" style="margin:0;">Cada:</label>
+                <select id="auto-interval-select" class="form-select" style="width:auto; padding:7px 10px;" onchange="changeAutoInterval(this.value)">
+                  <option value="3">3 seg</option>
+                  <option value="5" selected>5 seg</option>
+                  <option value="7">7 seg</option>
+                  <option value="10">10 seg</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botones de Celebración y Reinicio -->
+          <div class="celebration-grid">
+            <button type="button" class="btn-celeb btn-linea" onclick="triggerCelebration('linea')">
+              <span>🎉 ¡LÍNEA!</span>
+              <small>5 en fila</small>
+            </button>
+            <button type="button" class="btn-celeb btn-bingo" onclick="triggerCelebration('bingo')">
+              <span>🏆 ¡BINGO!</span>
+              <small>10 números</small>
+            </button>
+            <button id="btn-reset-game" type="button" class="btn-celeb btn-reset" onclick="handleResetClick()">
+              <span id="reset-title">🔄 Reiniciar</span>
+              <small id="reset-sub">Nueva partida</small>
+            </button>
+          </div>
+
+          <!-- Comprobador Rápido de Cartones -->
+          <div class="card-box">
+            <div class="section-heading" style="margin-bottom:4px;">
+              <span>✅ Comprobador Rápido de Cartón</span>
+            </div>
+            <p style="font-size:12px; color:var(--slate-500);">
+              Introduce el número de serie impreso en el cartón (ej. <strong>1</strong>, <strong>2</strong>, <strong>15</strong>) para verificar Línea o Bingo al instante:
+            </p>
+            <div class="verify-row">
+              <input id="verify-serial-input" type="number" min="1" max="9999" class="form-input"
+                placeholder="Nº Cartón (ej. 1)" onkeydown="if(event.key==='Enter') verifyTicket()">
+              <button type="button" class="btn-verify" onclick="verifyTicket()">Comprobar</button>
+            </div>
+            <div id="verify-output" class="verify-result-box hidden"></div>
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: TABLERO COMPLETO DEL 1 AL 50 -->
+        <div class="card-box">
+          <div class="board-header">
+            <div>
+              <h2 class="board-title">Tablero de Números (1 al 50)</h2>
+              <p class="board-sub">5 filas × 10 columnas · Todos los números del bombo en tiempo real</p>
+            </div>
+            <div class="counters-row">
+              <div class="counter-pill gold">
+                <span>Cantadas</span>
+                <strong id="stat-drawn">0</strong>
+              </div>
+              <div class="counter-pill">
+                <span>Restantes</span>
+                <strong id="stat-remaining">50</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="legend-row">
+            <span class="legend-item"><i class="legend-dot"></i> Sin salir</span>
+            <span class="legend-item"><i class="legend-dot drawn"></i> Ya salido</span>
+            <span class="legend-item"><i class="legend-dot latest"></i> Último número</span>
+          </div>
+
+          <!-- Cuadrícula 1..50 renderizada inmediatamente -->
+          <div id="board-grid-50" class="numbers-grid-50"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 1B: MODO MULTIJUGADOR ONLINE (DATOS MÓVILES / INTERNET)
+         ===================================================================== -->
+    <section id="section-online" class="no-print hidden">
+      <!-- Vista 1: Lobby para Crear o Unirse con Código -->
+      <div id="online-lobby-view">
+        <div class="card-box" style="max-width:960px; margin:0 auto 18px; text-align:center;">
+          <h2 class="board-title">🌐 Bingo Multijugador por Internet (Datos Móviles o WiFi)</h2>
+          <p class="board-sub" style="margin-top:4px; font-size:13.5px;">
+            Juega a distancia con cualquier persona usando sus propios datos móviles. En cada partida nueva, cada participante recibe un <strong>cartón aleatorio exclusivo</strong> que no coincide con el de ningún otro jugador.
+          </p>
+          <div id="online-conn-status" style="margin-top:10px; font-size:12px; font-weight:800; color:var(--emerald-600);">
+            Conectando con el servidor en la nube...
+          </div>
+        </div>
+
+        <div class="multiplayer-lobby-grid">
+          <!-- Tarjeta A: Crear Sala (Anfitrión / Bombo) -->
+          <div class="card-box">
+            <div class="section-heading">
+              <span>👑 Crear Nueva Sala (Anfitrión)</span>
+            </div>
+            <p style="font-size:13px; color:var(--slate-600); margin-bottom:14px;">
+              Genera un código de sala de 6 letras/números para compartir por WhatsApp. Tú controlas el bombo, cantas los números y lanzas nuevas rondas con cartones nuevos para todos.
+            </p>
+            <div style="margin-bottom:12px;">
+              <label class="field-label" for="host-name-input">Tu Nombre (Anfitrión)</label>
+              <input id="host-name-input" type="text" class="form-input" placeholder="Ej. Organizador" maxlength="20" value="Anfitrión">
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--navy-900); margin-bottom:16px; cursor:pointer;">
+              <input id="host-also-plays-chk" type="checkbox" checked style="width:17px; height:17px; accent-color:var(--emerald-600);">
+              <span>Asignarme también un cartón exclusivo para jugar</span>
+            </label>
+            <button id="btn-create-room" type="button" class="btn-draw-main" style="width:100%; font-size:15px;" onclick="createOnlineRoom()">
+              <span>🚀</span>
+              <span>Crear Sala y Obtener Código</span>
+            </button>
+          </div>
+
+          <!-- Tarjeta B: Unirse a Sala (Jugador desde su móvil) -->
+          <div class="card-box">
+            <div class="section-heading">
+              <span>📱 Entrar con Código de Sala</span>
+            </div>
+            <p style="font-size:13px; color:var(--slate-600); margin-bottom:14px;">
+              Introduce tu nombre y el código que te han enviado. Recibirás al instante tu cartón único de 10 números sincronizado en tiempo real con la partida.
+            </p>
+            <div style="margin-bottom:10px;">
+              <label class="field-label" for="join-name-input">Tu Nombre o Apodo</label>
+              <input id="join-name-input" type="text" class="form-input" placeholder="Ej. María, Carlos..." maxlength="20">
+            </div>
+            <div style="margin-bottom:14px;">
+              <label class="field-label" for="join-code-input">Código de la Sala (6 caracteres)</label>
+              <input id="join-code-input" type="text" class="form-input" placeholder="Ej. B7K9M2" maxlength="6"
+                style="text-transform:uppercase; font-family:monospace; font-size:18px; letter-spacing:0.15em; text-align:center;"
+                onkeydown="if(event.key==='Enter') joinOnlineRoom()">
+            </div>
+            <button id="btn-join-room" type="button" class="btn-pdf-download" style="width:100%; justify-content:center; padding:14px; font-size:15px;" onclick="joinOnlineRoom()">
+              <span>🎟️</span>
+              <span>Entrar y Recibir Mi Cartón</span>
+            </button>
+          </div>
+        </div>
+        <div id="online-lobby-error" class="print-feedback-bar warn hidden" style="max-width:960px; margin:14px auto 0;"></div>
+      </div>
+
+      <!-- Vista 2: Pantalla Activa del Jugador dentro de la Sala -->
+      <div id="online-player-view" class="hidden">
+        <div class="room-code-banner">
+          <div>
+            <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--gold-400);">
+              Sala <strong id="player-room-code-lbl">------</strong> · Ronda #<span id="player-round-lbl">1</span>
+            </div>
+            <div style="font-size:15px; font-weight:800; margin-top:3px;">
+              Jugador: <span id="player-name-lbl" style="color:var(--emerald-400);">---</span>
+              <span id="player-host-badge" class="hidden" style="background:var(--gold-400); color:var(--navy-950); font-size:11px; padding:2px 8px; border-radius:999px; margin-left:6px;">Anfitrión</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-back-to-host-drum" type="button" class="btn-test-voice hidden" onclick="switchTab('game')">
+              <span>🎱</span>
+              <span>Ir al Bombo (Sacar Bolas)</span>
+            </button>
+            <button type="button" class="btn-studio-sm" style="background:var(--navy-700); padding:9px 13px;" onclick="copyRoomInviteLink()">
+              📋 Compartir Código
+            </button>
+            <button type="button" class="btn-studio-sm" style="background:var(--coral-600); padding:9px 13px;" onclick="leaveOnlineRoom()">
+              Salir
+            </button>
+          </div>
+        </div>
+
+        <!-- Última bola cantada en la sala -->
+        <div class="card-box" style="max-width:540px; margin:0 auto 18px; text-align:center;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:800; color:var(--slate-500); margin-bottom:8px;">
+            <span>ÚLTIMA BOLA EN DIRECTO</span>
+            <span id="player-balls-progress">0 / 50 bolas</span>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:center; gap:16px;">
+            <div class="ball-outer" style="width:92px; height:92px; border-width:5px;">
+              <div class="ball-inner" style="width:62px; height:62px;">
+                <span id="player-latest-ball" class="ball-number-text" style="font-size:32px;">--</span>
+              </div>
+            </div>
+            <div style="text-align:left;">
+              <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--slate-500); margin-bottom:5px;">Últimas bolas:</div>
+              <div id="player-recent-balls" class="recent-balls-row" style="justify-content:flex-start;">
+                <span style="font-size:12px; color:var(--slate-500);">Esperando al anfitrión...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cartón Exclusivo del Jugador en esta Partida -->
+        <div class="player-ticket-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid var(--slate-200); padding-bottom:10px;">
+            <div>
+              <div style="font-size:16px; font-weight:900; color:var(--navy-900);">TU CARTÓN EXCLUSIVO</div>
+              <div style="font-size:11.5px; color:var(--slate-500);">Pulsa cada número cuando salga en el bombo</div>
+            </div>
+            <span id="player-ticket-id-badge" class="ticket-serial" style="font-size:12px; padding:4px 10px;">ÚNICO</span>
+          </div>
+
+          <div id="player-ticket-grid" class="player-ticket-grid"></div>
+
+          <div id="player-ticket-status" style="text-align:center; font-size:13px; font-weight:800; color:var(--slate-600); margin-bottom:12px;">
+            0 / 10 números marcados
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <button id="btn-claim-linea" type="button" class="btn-celeb btn-linea" onclick="claimOnlinePrize('linea')">
+              <span>🎉 ¡CANTAR LÍNEA!</span>
+              <small>5 aciertos en una fila</small>
+            </button>
+            <button id="btn-claim-bingo" type="button" class="btn-celeb btn-bingo" onclick="claimOnlinePrize('bingo')">
+              <span>🏆 ¡CANTAR BINGO!</span>
+              <small>Los 10 números del cartón</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista de participantes en la sala -->
+        <div class="card-box" style="max-width:540px; margin:0 auto;">
+          <div class="section-heading" style="margin-bottom:4px;">
+            <span>👥 Participantes en esta Partida (<span id="player-room-count">1</span>)</span>
+          </div>
+          <p style="font-size:11.5px; color:var(--slate-500);">Cada jugador tiene un cartón distinto garantizado en cada ronda.</p>
+          <div id="player-room-members-list" class="players-list-pills"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 2: GENERADOR DE CARTONES PARA IMPRIMIR EN A4 (10 POR HOJA)
+         ===================================================================== -->
+    <section id="section-cards" class="hidden">
+      <div class="card-box no-print">
+        <div class="print-toolbar">
+          <div>
+            <h2 class="board-title">Generador de Cartones A4 (10 cartones por hoja)</h2>
+            <p class="board-sub">
+              Formato A4 vertical: <strong>2 columnas × 5 filas = 10 cartones por página</strong>. Cada cartón incluye 10 números únicos (2 filas × 5 columnas).
+            </p>
+          </div>
+
+          <div class="print-controls-group">
+            <div>
+              <label class="field-label" for="event-title-input">Título del Cartón</label>
+              <input id="event-title-input" type="text" class="form-input" value="BINGO 1–50" maxlength="26"
+                oninput="renderA4Sheets()" style="width:165px;">
+            </div>
+
+            <div>
+              <label class="field-label" for="cards-count-select">Cantidad</label>
+              <select id="cards-count-select" class="form-select" onchange="toggleCustomCount(this.value)">
+                <option value="10" selected>10 cartones (1 hoja A4)</option>
+                <option value="20">20 cartones (2 hojas A4)</option>
+                <option value="30">30 cartones (3 hojas A4)</option>
+                <option value="40">40 cartones (4 hojas A4)</option>
+                <option value="50">50 cartones (5 hojas A4)</option>
+                <option value="60">60 cartones (6 hojas A4)</option>
+                <option value="custom">Personalizado...</option>
+              </select>
+            </div>
+
+            <div id="custom-count-wrap" class="hidden">
+              <label class="field-label" for="custom-count-input">Nº Cartones</label>
+              <input id="custom-count-input" type="number" min="1" max="500" value="10" class="form-input"
+                oninput="renderA4Sheets()" style="width:95px;">
+            </div>
+
+            <div>
+              <label class="field-label" for="ink-mode-select">Estilo</label>
+              <select id="ink-mode-select" class="form-select" onchange="renderA4Sheets()">
+                <option value="color" selected>Color Suave</option>
+                <option value="bw">Ahorro de tinta (B/N)</option>
+              </select>
+            </div>
+
+            <button id="btn-download-pdf" type="button" class="btn-pdf-download" onclick="downloadTicketsPDF()">
+              <span>📄</span>
+              <span>Descargar PDF</span>
+            </button>
+
+            <button id="btn-download-html" type="button" class="btn-html-download" onclick="downloadTicketsHTML()">
+              <span>💾</span>
+              <span>Guardar Cartones (.HTML)</span>
+            </button>
+
+            <button type="button" class="btn-print-a4" onclick="handleDirectPrint()">
+              <span>🖨️</span>
+              <span>Imprimir directo</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="print-feedback-bar" class="print-feedback-bar hidden">
+          <span id="print-feedback-text"></span>
+          <div id="print-feedback-actions" style="display:flex; gap:8px; align-items:center;"></div>
+        </div>
+      </div>
+
+      <!-- Contenedor de Hojas A4 (2 columnas x 5 filas = 10 cartones por hoja) -->
+      <div id="a4-pages-container" class="a4-scroll-wrap"></div>
+    </section>
+
+  </main>
+
+  <!-- BANNER FLOTANTE DE CELEBRACIÓN -->
+  <div id="celebration-toast" class="celebration-toast no-print hidden">
+    <span id="toast-emoji" style="font-size:34px;">🏆</span>
+    <div>
+      <h4 id="toast-title">¡BINGO!</h4>
+      <p id="toast-subtitle">Comprobando cartón ganador...</p>
+    </div>
+    <button type="button" onclick="hideCelebration()" style="background:transparent; color:var(--slate-300); font-size:18px; padding:4px 8px;">✕</button>
+  </div>
+
+  <!-- MODAL: ESTUDIO DE VOZ PERSONALIZADA POR MICRÓFONO -->
+  <div id="voice-studio-modal" class="modal-backdrop no-print hidden">
+    <div class="studio-modal" role="dialog" aria-modal="true" aria-labelledby="studio-modal-title">
+      <div class="studio-header">
+        <h3 id="studio-modal-title"><span>🎙️</span> Estudio de Voz Personalizada</h3>
+        <button type="button" class="studio-close-btn" onclick="closeVoiceStudio()" aria-label="Cerrar estudio">✕</button>
+      </div>
+
+      <div class="studio-body">
+        <div class="studio-info-banner">
+          <strong>¿Cómo funciona?</strong> Los navegadores no clonan una voz completa con IA offline usando solo 2 frases, pero con el <strong>Modo Rápido (22 palabras clave)</strong> grabas tu voz real en menos de 1 minuto y la app encadena automáticamente tus sílabas y números con recorte inteligente de silencios para cantar del <strong>1 al 50</strong>. Todo se guarda gratis en tu dispositivo.
+        </div>
+
+        <div class="studio-progress-card">
+          <div class="studio-progress-top">
+            <span id="studio-status-summary">0 / 22 piezas grabadas</span>
+            <span id="studio-ready-badge" style="color:var(--slate-500);">Faltan piezas base</span>
+          </div>
+          <div class="progress-bar-track">
+            <div id="studio-progress-fill" class="progress-bar-fill" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <div class="studio-mode-tabs">
+          <button id="studio-tab-fast" type="button" class="studio-tab-btn active" onclick="switchStudioMode('fast')">
+            ⚡ Modo Rápido (22 piezas → 1 al 50)
+          </button>
+          <button id="studio-tab-indiv" type="button" class="studio-tab-btn" onclick="switchStudioMode('indiv')">
+            🎯 Individual (1 al 50 uno a uno)
+          </button>
+        </div>
+
+        <!-- PANEL MODO RÁPIDO (22 PIEZAS CLAVE) -->
+        <div id="studio-panel-fast">
+          <div class="teleprompter-card">
+            <div id="tp-step-label" class="teleprompter-step">Paso 1 de 22</div>
+            <div id="tp-word-display" class="teleprompter-word">« uno »</div>
+            <p id="tp-hint-display" class="teleprompter-hint">Di claramente: "uno"</p>
+
+            <button id="btn-mic-fast" type="button" class="mic-record-btn" onclick="toggleFastRecording()">
+              <span id="mic-fast-icon">🎙️</span>
+              <span id="mic-fast-label">Pulsa para Grabar</span>
+            </button>
+
+            <div class="studio-nav-controls">
+              <button id="btn-fast-prev" type="button" class="btn-studio-sm" onclick="stepFastPiece(-1)">◀ Anterior</button>
+              <button id="btn-fast-listen" type="button" class="btn-studio-sm" onclick="playCurrentFastPiece()" disabled>🔊 Escuchar pieza</button>
+              <button id="btn-fast-next" type="button" class="btn-studio-sm" onclick="stepFastPiece(1)">Siguiente ▶</button>
+            </div>
+          </div>
+
+          <div style="font-size:11.5px; font-weight:800; color:var(--slate-600); text-transform:uppercase;">
+            Piezas clave (pulsa cualquiera para grabar o repetir):
+          </div>
+          <div id="fast-pieces-grid" class="pieces-chips-grid"></div>
+        </div>
+
+        <!-- PANEL MODO INDIVIDUAL (1 AL 50) -->
+        <div id="studio-panel-indiv" class="hidden">
+          <p style="font-size:12.5px; color:var(--slate-600); margin-bottom:10px;">
+            Pulsa un número para empezar a grabar tu voz diciendo ese número y vuelve a pulsarlo para guardar. Las grabaciones individuales tienen prioridad directa sobre la combinación rápida.
+          </p>
+          <div id="indiv-numbers-grid" class="individual-grid-50"></div>
+        </div>
+      </div>
+
+      <div class="studio-footer">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-studio-sm" style="background:var(--emerald-600);" onclick="testRandomCustomNumber()">
+            🎲 Probar número aleatorio
+          </button>
+          <button id="btn-clear-custom-voice" type="button" class="btn-studio-sm" style="background:var(--coral-600);" onclick="handleClearCustomVoice()">
+            🗑️ Borrar grabaciones
+          </button>
+        </div>
+        <button type="button" class="btn-studio-sm" style="background:var(--navy-900); padding:9px 16px;" onclick="activateCustomVoiceAndClose()">
+          ✅ Usar Mi Voz y Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       0. MANIFIESTO PWA E ICONO SVG INCRUSTADOS (INSTALACIÓN GRATUITA ANDROID/iOS)
+       ========================================================================== */
+    (function setupEmbeddedPWA() {
+      try {
+        var svgIcon =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+            '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+              '<stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#f43f5e"/>' +
+            '</linearGradient></defs>' +
+            '<rect width="512" height="512" rx="112" fill="#0f172a"/>' +
+            '<circle cx="256" cy="256" r="196" fill="url(#g)"/>' +
+            '<circle cx="256" cy="256" r="142" fill="#ffffff"/>' +
+            '<text x="256" y="305" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="156" fill="#0f172a">50</text>' +
+          '</svg>';
+        var iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+        var appleLink = document.getElementById('pwa-apple-icon');
+        if (appleLink) appleLink.setAttribute('href', iconDataUrl);
+
+        var manifestObj = {
+          name: 'Bingo 1-50 con Voz y Cartones A4',
+          short_name: 'Bingo 1-50',
+          description: 'Bingo del 1 al 50 con voz en español, grabación de voz propia e impresión de 10 cartones por hoja A4.',
+          start_url: '.',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#0f172a',
+          theme_color: '#0f172a',
+          icons: [
+            { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        var manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        var manifestUrl = URL.createObjectURL(manifestBlob);
+        var manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.setAttribute('href', manifestUrl);
+      } catch (e) {}
+    })();
+
+    /* ==========================================================================
+       1. ESTADO GLOBAL DE LA APLICACIÓN
+       ========================================================================== */
+    var TOTAL_NUMBERS = 50;
+    var remainingBalls = [];
+    var drawnBalls = [];
+    var autoTimer = null;
+    var autoIntervalSeconds = 5;
+    var isMuted = false;
+    var masterVolume = 1.0;
+    var audioCtx = null;
+    var cachedVoices = [];
+    var resetConfirmTimeout = null;
+    var toastTimeout = null;
+    window._activeUtterance = null;
+
+    /* ==========================================================================
+       2. MOTOR DE AUDIO WEB AUDIO API (TONO DE BOLA Y FANFARRIAS)
+       ========================================================================== */
+    function getAudioCtx() {
+      if (!audioCtx) {
+        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(function () {});
+      }
+      return audioCtx;
+    }
+
+    function playBallChime() {
+      if (isMuted) return;
+      var ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        var now = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.16 * masterVolume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } catch (e) {}
+    }
+
+    function playFanfare(type) {
+      if (isMuted) return;
+      var ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        var notes = type === 'bingo'
+          ? [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50]
+          : [440, 554.37, 659.25, 880];
+        var now = ctx.currentTime;
+        for (var i = 0; i < notes.length; i++) {
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(notes[i], now + i * 0.12);
+          gain.gain.setValueAtTime(0.001, now + i * 0.12);
+          gain.gain.linearRampToValueAtTime(0.22 * masterVolume, now + i * 0.12 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.32);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.12);
+          osc.stop(now + i * 0.12 + 0.34);
+        }
+      } catch (e) {}
+    }
+
+    /* ==========================================================================
+       3. MOTOR DE VOZ INFALIBLE DE DOBLE RESPALDO (DICE ÚNICAMENTE EL NÚMERO)
+       ========================================================================== */
+    function loadSpanishVoices() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        var all = window.speechSynthesis.getVoices() || [];
+        cachedVoices = all.filter(function (v) {
+          return v.lang && v.lang.toLowerCase().indexOf('es') === 0;
+        });
+      } catch (e) {}
+    }
+
+    if ('speechSynthesis' in window) {
+      loadSpanishVoices();
+      window.speechSynthesis.onvoiceschanged = loadSpanishVoices;
+    }
+
+    function setSpeakingVisual(active) {
+      var pill = document.getElementById('speaking-indicator');
+      if (!pill) return;
+      if (active) {
+        pill.classList.remove('hidden');
+      } else {
+        pill.classList.add('hidden');
+      }
+    }
+
+    function playOnlineSpanishTTS(numberText) {
+      var audioEl = document.getElementById('tts-fallback-audio');
+      if (!audioEl) return;
+      try {
+        audioEl.pause();
+        audioEl.volume = masterVolume;
+        var encoded = encodeURIComponent(String(numberText));
+        audioEl.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=es&q=' + encoded;
+        audioEl.onplay = function () { setSpeakingVisual(true); };
+        audioEl.onended = function () { setSpeakingVisual(false); };
+        audioEl.onerror = function () { setSpeakingVisual(false); };
+        var playPromise = audioEl.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(function () {
+            setSpeakingVisual(false);
+          });
+        }
+      } catch (e) {
+        setSpeakingVisual(false);
+      }
+    }
+
+    function speakNumberOnly(num) {
+      if (isMuted) return;
+      var nInt = parseInt(num, 10);
+      var text = String(nInt).trim();
+      var engineSelect = document.getElementById('voice-engine-select');
+      var mode = engineSelect ? engineSelect.value : 'auto';
+
+      // Modo Voz Personalizada Grabada por Micrófono
+      if (mode === 'custom') {
+        playCustomRecordedNumber(nInt, function (playedOk) {
+          if (!playedOk) {
+            // Si aún no grabó esa pieza, usar voz del sistema como respaldo transparente
+            speakSystemFallback(text);
+          }
+        });
+        return;
+      }
+
+      // Modo Online directo
+      if (mode === 'online') {
+        playOnlineSpanishTTS(text);
+        return;
+      }
+
+      speakSystemFallback(text, mode);
+    }
+
+    function speakSystemFallback(text, modeOverride) {
+      var mode = modeOverride || 'auto';
+      // Capa 1: Síntesis nativa del navegador (window.speechSynthesis)
+      var hasSpeech = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+      if (hasSpeech) {
+        try {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
+          loadSpanishVoices();
+
+          var utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'es-ES';
+          utter.rate = 0.95;
+          utter.pitch = 1.0;
+          utter.volume = masterVolume;
+
+          if (cachedVoices.length > 0) {
+            var esSpain = null;
+            for (var i = 0; i < cachedVoices.length; i++) {
+              if (cachedVoices[i].lang.toLowerCase() === 'es-es') {
+                esSpain = cachedVoices[i];
+                break;
+              }
+            }
+            utter.voice = esSpain || cachedVoices[0];
+          }
+
+          var started = false;
+          utter.onstart = function () {
+            started = true;
+            setSpeakingVisual(true);
+          };
+          utter.onend = function () {
+            setSpeakingVisual(false);
+          };
+          utter.onerror = function () {
+            setSpeakingVisual(false);
+            if (mode === 'auto') {
+              playOnlineSpanishTTS(text);
+            }
+          };
+
+          // Guardar referencia global para evitar que el GC corte la locución
+          window._activeUtterance = utter;
+          window.speechSynthesis.speak(utter);
+
+          // En modo automático, si tras 450ms el navegador embebido no disparó onstart, activar Capa 2
+          if (mode === 'auto') {
+            setTimeout(function () {
+              if (!started && !window.speechSynthesis.speaking) {
+                playOnlineSpanishTTS(text);
+              }
+            }, 450);
+          }
+          return;
+        } catch (err) {
+          if (mode === 'auto') {
+            playOnlineSpanishTTS(text);
+          }
+          return;
+        }
+      }
+
+      // Capa 2 de respaldo si speechSynthesis no existe
+      if (mode === 'auto') {
+        playOnlineSpanishTTS(text);
+      }
+    }
+
+    function onVoiceEngineChange(val) {
+      if (val === 'custom') {
+        var readyCount = countRecordedFastPieces();
+        var hasAnyIndiv = Object.keys(customIndivBuffers).length > 0;
+        if (readyCount === 0 && !hasAnyIndiv) {
+          openVoiceStudio();
+        }
+      }
+    }
+
+    function testVoiceAudio() {
+      getAudioCtx();
+      playBallChime();
+      speakNumberOnly(25);
+      var lbl = document.getElementById('test-voice-label');
+      if (lbl) {
+        lbl.textContent = 'Voz Activa (25)';
+        setTimeout(function () {
+          lbl.textContent = 'Probar Voz';
+        }, 2000);
+      }
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      var btn = document.getElementById('btn-mute');
+      if (isMuted) {
+        btn.textContent = 'Voz Silenciada';
+        btn.classList.add('muted');
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        setSpeakingVisual(false);
+      } else {
+        btn.textContent = 'Voz Activa';
+        btn.classList.remove('muted');
+        getAudioCtx();
+      }
+    }
+
+    function updateVolume(val) {
+      masterVolume = parseFloat(val);
+      var pctEl = document.getElementById('volume-pct-text');
+      if (pctEl) {
+        pctEl.textContent = Math.round(masterVolume * 100) + '%';
+      }
+      var audioEl = document.getElementById('tts-fallback-audio');
+      if (audioEl) {
+        audioEl.volume = masterVolume;
+      }
+    }
+
+    /* ==========================================================================
+       4. LÓGICA DEL BOMBO (1 AL 50) Y TABLERO EN TIEMPO REAL
+       ========================================================================== */
+    function secureRandomInt(maxExclusive) {
+      if (window.crypto && window.crypto.getRandomValues) {
+        var arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return arr[0] % maxExclusive;
+      }
+      return Math.floor(Math.random() * maxExclusive);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function refillAndShuffleDrum() {
+      remainingBalls = [];
+      for (var n = 1; n <= TOTAL_NUMBERS; n++) {
+        remainingBalls.push(n);
+      }
+      // Algoritmo Fisher-Yates con entropía criptográfica
+      for (var i = remainingBalls.length - 1; i > 0; i--) {
+        var j = secureRandomInt(i + 1);
+        var temp = remainingBalls[i];
+        remainingBalls[i] = remainingBalls[j];
+        remainingBalls[j] = temp;
+      }
+      drawnBalls = [];
+    }
+
+    function renderBoard50() {
+      var grid = document.getElementById('board-grid-50');
+      if (!grid) return;
+
+      var latestNum = drawnBalls.length > 0 ? drawnBalls[drawnBalls.length - 1] : null;
+      var html = '';
+
+      for (var n = 1; n <= TOTAL_NUMBERS; n++) {
+        var isDrawn = drawnBalls.indexOf(n) !== -1;
+        var isLatest = (n === latestNum);
+        var cls = 'num-cell';
+        if (isLatest) {
+          cls += ' latest';
+        } else if (isDrawn) {
+          cls += ' drawn';
+        }
+        html += '<div id="board-cell-' + n + '" class="' + cls + '">' + n + '</div>';
+      }
+
+      grid.innerHTML = html;
+      updateBoardStats();
+    }
+
+    function updateBoardStats() {
+      var drawnCount = drawnBalls.length;
+      var remCount = TOTAL_NUMBERS - drawnCount;
+
+      var statDrawnEl = document.getElementById('stat-drawn');
+      var statRemEl = document.getElementById('stat-remaining');
+      var pillEl = document.getElementById('progress-pill');
+
+      if (statDrawnEl) statDrawnEl.textContent = String(drawnCount);
+      if (statRemEl) statRemEl.textContent = String(remCount);
+      if (pillEl) pillEl.textContent = drawnCount + ' / 50 · ' + remCount + ' restantes';
+    }
+
+    function renderRecentBalls() {
+      var container = document.getElementById('recent-balls-container');
+      if (!container) return;
+
+      if (drawnBalls.length === 0) {
+        container.innerHTML = '<span style="font-size:12px; color:var(--slate-500);">Aún no ha salido ningún número</span>';
+        return;
+      }
+
+      var lastFive = drawnBalls.slice(-5).reverse();
+      var html = '';
+      for (var i = 0; i < lastFive.length; i++) {
+        var cls = i === 0 ? 'mini-ball latest' : 'mini-ball';
+        html += '<span class="' + cls + '">' + lastFive[i] + '</span>';
+      }
+      container.innerHTML = html;
+    }
+
+    function drawNextBall() {
+      if (remainingBalls.length === 0) {
+        stopAutoMode();
+        var statusEnd = document.getElementById('ball-status-text');
+        if (statusEnd) statusEnd.textContent = '¡Han salido los 50 números del bombo!';
+        return;
+      }
+
+      getAudioCtx();
+      var nextNum = remainingBalls.pop();
+      drawnBalls.push(nextNum);
+
+      // Animar bola principal
+      var numEl = document.getElementById('current-ball-number');
+      var outerEl = document.getElementById('ball-outer');
+      var statusEl = document.getElementById('ball-status-text');
+
+      if (numEl) numEl.textContent = String(nextNum);
+      if (outerEl) {
+        outerEl.classList.remove('anim-ball-pop');
+        void outerEl.offsetWidth;
+        outerEl.classList.add('anim-ball-pop');
+      }
+      if (statusEl) {
+        statusEl.textContent = 'Número ' + nextNum + ' (' + drawnBalls.length + ' de 50)';
+      }
+
+      renderBoard50();
+      renderRecentBalls();
+      playBallChime();
+      speakNumberOnly(nextNum);
+
+      if (remainingBalls.length === 0) {
+        stopAutoMode();
+        var btnDraw = document.getElementById('btn-draw');
+        if (btnDraw) btnDraw.disabled = true;
+      }
+
+      // Actualizar comprobador si hay un cartón escrito
+      var verifyInput = document.getElementById('verify-serial-input');
+      if (verifyInput && verifyInput.value.trim() !== '') {
+        verifyTicket();
+      }
+
+      // Sincronizar con la sala online si somos anfitrión
+      if (onlineState.roomCode && onlineState.isHost) {
+        syncHostRoomState();
+      }
+    }
+
+    function repeatCurrentBall() {
+      if (drawnBalls.length === 0) {
+        testVoiceAudio();
+        return;
+      }
+      var current = drawnBalls[drawnBalls.length - 1];
+      getAudioCtx();
+      speakNumberOnly(current);
+    }
+
+    /* ==========================================================================
+       5. MODO AUTOMÁTICO Y CELEBRACIONES (LÍNEA / BINGO / REINICIO)
+       ========================================================================== */
+    function toggleAutoMode() {
+      if (autoTimer) {
+        stopAutoMode();
+      } else {
+        startAutoMode();
+      }
+    }
+
+    function startAutoMode() {
+      if (remainingBalls.length === 0) return;
+      getAudioCtx();
+      var btn = document.getElementById('btn-auto-toggle');
+      var icon = document.getElementById('auto-icon');
+      var lbl = document.getElementById('auto-label');
+
+      if (btn) btn.classList.add('running');
+      if (icon) icon.textContent = '⏸';
+      if (lbl) lbl.textContent = 'Pausar Automático';
+
+      if (drawnBalls.length === 0) {
+        drawNextBall();
+      }
+
+      clearInterval(autoTimer);
+      autoTimer = setInterval(function () {
+        if (remainingBalls.length === 0) {
+          stopAutoMode();
+        } else {
+          drawNextBall();
+        }
+      }, autoIntervalSeconds * 1000);
+    }
+
+    function stopAutoMode() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+      var btn = document.getElementById('btn-auto-toggle');
+      var icon = document.getElementById('auto-icon');
+      var lbl = document.getElementById('auto-label');
+
+      if (btn) btn.classList.remove('running');
+      if (icon) icon.textContent = '▶';
+      if (lbl) lbl.textContent = 'Modo Automático';
+    }
+
+    function changeAutoInterval(secStr) {
+      autoIntervalSeconds = Math.max(2, parseInt(secStr, 10) || 5);
+      if (autoTimer) {
+        stopAutoMode();
+        startAutoMode();
+      }
+    }
+
+    function triggerCelebration(type) {
+      stopAutoMode();
+      playFanfare(type);
+
+      var toast = document.getElementById('celebration-toast');
+      var emoji = document.getElementById('toast-emoji');
+      var title = document.getElementById('toast-title');
+      var sub = document.getElementById('toast-subtitle');
+
+      if (toast && emoji && title && sub) {
+        if (type === 'bingo') {
+          emoji.textContent = '🏆';
+          title.textContent = '¡HAN CANTADO BINGO!';
+          sub.textContent = 'Juego pausado. Comprueba los 10 números del cartón.';
+        } else {
+          emoji.textContent = '🎉';
+          title.textContent = '¡HAN CANTADO LÍNEA!';
+          sub.textContent = 'Juego pausado. Verifica los 5 números de la fila.';
+        }
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(hideCelebration, 7000);
+      }
+
+      if (onlineState.roomCode && onlineState.isHost) {
+        syncHostCelebration(type, onlineState.playerName || 'Anfitrión');
+      }
+    }
+
+    function hideCelebration() {
+      var toast = document.getElementById('celebration-toast');
+      if (toast) toast.classList.add('hidden');
+    }
+
+    function handleResetClick() {
+      var btn = document.getElementById('btn-reset-game');
+      var title = document.getElementById('reset-title');
+      var sub = document.getElementById('reset-sub');
+      if (!btn) return;
+
+      if (!btn.dataset.confirming) {
+        btn.dataset.confirming = '1';
+        btn.classList.add('confirm-state');
+        if (title) title.textContent = '⚠️ ¿Confirmar?';
+        if (sub) sub.textContent = 'Pulsa de nuevo';
+        clearTimeout(resetConfirmTimeout);
+        resetConfirmTimeout = setTimeout(function () {
+          delete btn.dataset.confirming;
+          btn.classList.remove('confirm-state');
+          if (title) title.textContent = '🔄 Reiniciar';
+          if (sub) sub.textContent = 'Nueva partida';
+        }, 3500);
+      } else {
+        clearTimeout(resetConfirmTimeout);
+        delete btn.dataset.confirming;
+        btn.classList.remove('confirm-state');
+        if (title) title.textContent = '🔄 Reiniciar';
+        if (sub) sub.textContent = 'Nueva partida';
+        resetFullGame();
+      }
+    }
+
+    function resetFullGame() {
+      stopAutoMode();
+      hideCelebration();
+      refillAndShuffleDrum();
+
+      var numEl = document.getElementById('current-ball-number');
+      var statusEl = document.getElementById('ball-status-text');
+      var btnDraw = document.getElementById('btn-draw');
+      var verifyOut = document.getElementById('verify-output');
+
+      if (numEl) numEl.textContent = '--';
+      if (statusEl) statusEl.textContent = 'Pulsa «SACAR BOLA» o la barra espaciadora';
+      if (btnDraw) btnDraw.disabled = false;
+      if (verifyOut) verifyOut.classList.add('hidden');
+
+      renderBoard50();
+      renderRecentBalls();
+
+      if (onlineState.roomCode && onlineState.isHost) {
+        startNewOnlineRound();
+      }
+    }
+
+    /* ==========================================================================
+       6. GENERADOR DETERMINISTA DE CARTONES (10 NÚMEROS: 2 FILAS x 5 COLUMNAS)
+       ========================================================================== */
+    function createSeededRng(seed) {
+      var state = (seed * 2654435761) >>> 0;
+      return function () {
+        state = (state + 0x6D2B79F5) | 0;
+        var t = Math.imul(state ^ (state >>> 15), 1 | state);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function generateTicketBySerial(serialNum) {
+      var rng = createSeededRng(serialNum);
+      var row1 = [];
+      var row2 = [];
+
+      // 5 columnas por decenas (1-10, 11-20, 21-30, 31-40, 41-50), 2 números por columna
+      for (var col = 0; col < 5; col++) {
+        var minVal = col * 10 + 1;
+        var pool = [];
+        for (var k = 0; k < 10; k++) {
+          pool.push(minVal + k);
+        }
+        for (var i = pool.length - 1; i > 0; i--) {
+          var j = Math.floor(rng() * (i + 1));
+          var tmp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = tmp;
+        }
+        var pair = [pool[0], pool[1]].sort(function (a, b) { return a - b; });
+        row1.push(pair[0]);
+        row2.push(pair[1]);
+      }
+
+      return {
+        serial: serialNum,
+        row1: row1,
+        row2: row2
+      };
+    }
+
+    /* ==========================================================================
+       7. COMPROBADOR RÁPIDO DE CARTÓN POR NÚMERO DE SERIE
+       ========================================================================== */
+    function verifyTicket() {
+      var input = document.getElementById('verify-serial-input');
+      var out = document.getElementById('verify-output');
+      if (!input || !out) return;
+
+      var serial = parseInt(input.value, 10);
+      if (isNaN(serial) || serial < 1) {
+        out.classList.remove('hidden');
+        out.innerHTML = '<span style="color:var(--coral-600); font-weight:800; font-size:13px;">Introduce un número de cartón válido (1 o superior).</span>';
+        return;
+      }
+
+      var ticket = generateTicketBySerial(serial);
+      var hitsRow1 = 0;
+      var hitsRow2 = 0;
+
+      for (var i = 0; i < 5; i++) {
+        if (drawnBalls.indexOf(ticket.row1[i]) !== -1) hitsRow1++;
+        if (drawnBalls.indexOf(ticket.row2[i]) !== -1) hitsRow2++;
+      }
+
+      var totalHits = hitsRow1 + hitsRow2;
+      var isBingo = (totalHits === 10);
+      var isLinea = (hitsRow1 === 5 || hitsRow2 === 5);
+
+      var statusBadge = '';
+      if (isBingo) {
+        statusBadge = '<div style="background:var(--emerald-500); color:#fff; padding:6px 10px; border-radius:8px; font-weight:900; font-size:13px; text-align:center;">🏆 ¡BINGO COMPLETO! (10 / 10 aciertos)</div>';
+      } else if (isLinea) {
+        statusBadge = '<div style="background:var(--gold-400); color:var(--navy-950); padding:6px 10px; border-radius:8px; font-weight:900; font-size:13px; text-align:center;">🎉 ¡LÍNEA CORRECTA! (' + totalHits + ' / 10 aciertos)</div>';
+      } else {
+        statusBadge = '<div style="font-weight:800; font-size:12.5px; color:var(--slate-700);">Cartón #' + String(serial).padStart(3, '0') + ' · <strong>' + totalHits + ' / 10</strong> números acertados</div>';
+      }
+
+      var cellsHtml = '';
+      for (var r1 = 0; r1 < 5; r1++) {
+        var hit1 = drawnBalls.indexOf(ticket.row1[r1]) !== -1;
+        cellsHtml += '<div class="verify-cell' + (hit1 ? ' hit' : '') + '">' + ticket.row1[r1] + '</div>';
+      }
+      for (var r2 = 0; r2 < 5; r2++) {
+        var hit2 = drawnBalls.indexOf(ticket.row2[r2]) !== -1;
+        cellsHtml += '<div class="verify-cell' + (hit2 ? ' hit' : '') + '">' + ticket.row2[r2] + '</div>';
+      }
+
+      out.classList.remove('hidden');
+      out.innerHTML = statusBadge + '<div class="verify-mini-grid">' + cellsHtml + '</div>';
+    }
+
+    /* ==========================================================================
+       8. NAVEGACIÓN ENTRE PESTAÑAS Y RENDERIZADO DE HOJAS A4 (10 CARTONES/HOJA)
+       ========================================================================== */
+    function switchTab(tabName) {
+      var gameSec = document.getElementById('section-game');
+      var onlineSec = document.getElementById('section-online');
+      var cardsSec = document.getElementById('section-cards');
+      var tabGame = document.getElementById('tab-game');
+      var tabOnline = document.getElementById('tab-online');
+      var tabCards = document.getElementById('tab-cards');
+
+      if (gameSec) gameSec.classList.add('hidden');
+      if (onlineSec) onlineSec.classList.add('hidden');
+      if (cardsSec) cardsSec.classList.add('hidden');
+      if (tabGame) tabGame.classList.remove('active');
+      if (tabOnline) tabOnline.classList.remove('active');
+      if (tabCards) tabCards.classList.remove('active');
+
+      if (tabName === 'cards') {
+        stopAutoMode();
+        if (cardsSec) cardsSec.classList.remove('hidden');
+        if (tabCards) tabCards.classList.add('active');
+        renderA4Sheets();
+      } else if (tabName === 'online') {
+        if (onlineSec) onlineSec.classList.remove('hidden');
+        if (tabOnline) tabOnline.classList.add('active');
+        renderOnlineSectionView();
+      } else {
+        if (gameSec) gameSec.classList.remove('hidden');
+        if (tabGame) tabGame.classList.add('active');
+      }
+    }
+
+    function toggleCustomCount(val) {
+      var wrap = document.getElementById('custom-count-wrap');
+      if (wrap) {
+        if (val === 'custom') {
+          wrap.classList.remove('hidden');
+        } else {
+          wrap.classList.add('hidden');
+        }
+      }
+      renderA4Sheets();
+    }
+
+    function getPrintConfig() {
+      var selectEl = document.getElementById('cards-count-select');
+      var customEl = document.getElementById('custom-count-input');
+      var titleEl = document.getElementById('event-title-input');
+      var styleEl = document.getElementById('ink-mode-select');
+
+      var totalCards = 10;
+      if (selectEl && selectEl.value === 'custom') {
+        totalCards = Math.max(1, Math.min(500, parseInt(customEl.value, 10) || 10));
+      } else if (selectEl) {
+        totalCards = parseInt(selectEl.value, 10) || 10;
+      }
+
+      var rawTitle = (titleEl && titleEl.value.trim()) ? titleEl.value.trim() : 'BINGO 1-50';
+      var isBW = styleEl && styleEl.value === 'bw';
+
+      return {
+        totalCards: totalCards,
+        rawTitle: rawTitle,
+        escapedTitle: escapeHtml(rawTitle),
+        isBW: isBW
+      };
+    }
+
+    function renderA4Sheets() {
+      var container = document.getElementById('a4-pages-container');
+      if (!container) return;
+
+      var cfg = getPrintConfig();
+      var totalCards = cfg.totalCards;
+      var eventTitle = cfg.escapedTitle;
+      var isBW = cfg.isBW;
+      var cardsPerPage = 10; // Exactamente 2 columnas x 5 filas por hoja A4
+      var totalPages = Math.ceil(totalCards / cardsPerPage);
+
+      var allHtml = '';
+      var currentSerial = 1;
+
+      for (var p = 0; p < totalPages; p++) {
+        allHtml += '<div class="a4-page' + (isBW ? ' bw-mode' : '') + '">';
+        for (var slot = 0; slot < cardsPerPage && currentSerial <= totalCards; slot++) {
+          var ticket = generateTicketBySerial(currentSerial);
+          var serialStr = '#' + String(currentSerial).padStart(3, '0');
+
+          var gridHtml = '';
+          for (var c1 = 0; c1 < 5; c1++) {
+            gridHtml += '<div class="ticket-cell">' + ticket.row1[c1] + '</div>';
+          }
+          for (var c2 = 0; c2 < 5; c2++) {
+            gridHtml += '<div class="ticket-cell">' + ticket.row2[c2] + '</div>';
+          }
+
+          allHtml +=
+            '<article class="bingo-ticket">' +
+              '<div class="ticket-header">' +
+                '<span class="ticket-event">' + eventTitle + '</span>' +
+                '<span class="ticket-serial">' + serialStr + '</span>' +
+              '</div>' +
+              '<div class="ticket-grid">' + gridHtml + '</div>' +
+              '<div class="ticket-footer">' +
+                '<span>Línea: 5 en fila · Bingo: 10</span>' +
+                '<span>1–50</span>' +
+              '</div>' +
+            '</article>';
+
+          currentSerial++;
+        }
+        allHtml += '</div>';
+      }
+
+      container.innerHTML = allHtml;
+    }
+
+    /* ==========================================================================
+       8B. MOTOR VECTORIAL PDF 1.4 NATIVO EN JS PURO + DESCARGA HTML AUTOCONTENIDA
+       ========================================================================== */
+    function showPrintFeedback(type, message, manualHref, manualFilename) {
+      var bar = document.getElementById('print-feedback-bar');
+      var txt = document.getElementById('print-feedback-text');
+      var actions = document.getElementById('print-feedback-actions');
+      if (!bar || !txt || !actions) return;
+
+      bar.className = 'print-feedback-bar ' + (type || '');
+      txt.textContent = message;
+      actions.innerHTML = '';
+
+      if (manualHref) {
+        var link = document.createElement('a');
+        link.href = manualHref;
+        if (manualFilename) link.setAttribute('download', manualFilename);
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Abrir / Guardar archivo';
+        link.style.cssText = 'background:#0f172a; color:#fbbf24; padding:6px 12px; border-radius:8px; text-decoration:none; font-size:12px; font-weight:800;';
+        actions.appendChild(link);
+      }
+
+      var closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.textContent = '✕';
+      closeBtn.style.cssText = 'background:transparent; color:inherit; font-weight:900; padding:4px 6px;';
+      closeBtn.onclick = function () { bar.classList.add('hidden'); };
+      actions.appendChild(closeBtn);
+    }
+
+    function encodePdfWinAnsi(str) {
+      // Convierte caracteres latinos comunes (tildes, ñ, guiones) a escapes octales PDF WinAnsiEncoding
+      var normalized = String(str || '')
+        .replace(/–|—/g, '-')
+        .replace(/[^\x20-\xFF]/g, '');
+      var out = '';
+      for (var i = 0; i < normalized.length; i++) {
+        var code = normalized.charCodeAt(i);
+        var ch = normalized.charAt(i);
+        if (ch === '(' || ch === ')' || ch === '\\') {
+          out += '\\' + ch;
+        } else if (code >= 32 && code <= 126) {
+          out += ch;
+        } else if (code >= 128 && code <= 255) {
+          var oct = code.toString(8);
+          while (oct.length < 3) oct = '0' + oct;
+          out += '\\' + oct;
+        }
+      }
+      return out;
+    }
+
+    function buildVectorTicketsPdfBlob(cfg) {
+      // Dimensiones exactas A4 vertical en puntos PostScript (72 dpi): 595.28 x 841.89 pt
+      var pageW = 595.28;
+      var pageH = 841.89;
+      var margin = 22.68; // ~8 mm
+      var gapX = 12.0;
+      var gapY = 11.0;
+      var cols = 2;
+      var rows = 5;
+      var cardsPerPage = cols * rows; // 10 cartones por hoja A4
+
+      var usableW = pageW - margin * 2;
+      var usableH = pageH - margin * 2;
+      var cardW = (usableW - gapX * (cols - 1)) / cols;
+      var cardH = (usableH - gapY * (rows - 1)) / rows;
+
+      var totalPages = Math.ceil(cfg.totalCards / cardsPerPage);
+      var pageStreams = [];
+      var serial = 1;
+
+      for (var p = 0; p < totalPages; p++) {
+        var ops = [];
+        ops.push('q');
+
+        // Guías de corte punteadas entre columnas y filas
+        ops.push('0.65 0.70 0.78 RG');
+        ops.push('0.45 w');
+        ops.push('[3 3] 0 d');
+
+        // Línea vertical central de corte
+        var midX = margin + cardW + gapX / 2;
+        ops.push(midX.toFixed(2) + ' ' + margin.toFixed(2) + ' m ' + midX.toFixed(2) + ' ' + (pageH - margin).toFixed(2) + ' l S');
+
+        // Líneas horizontales de corte entre las 5 filas
+        for (var rCut = 1; rCut < rows; rCut++) {
+          var cutY = pageH - margin - rCut * cardH - (rCut - 0.5) * gapY;
+          ops.push(margin.toFixed(2) + ' ' + cutY.toFixed(2) + ' m ' + (pageW - margin).toFixed(2) + ' ' + cutY.toFixed(2) + ' l S');
+        }
+
+        // Restaurar trazo continuo para los cartones
+        ops.push('[] 0 d');
+
+        for (var slot = 0; slot < cardsPerPage && serial <= cfg.totalCards; slot++) {
+          var rowIdx = Math.floor(slot / cols);
+          var colIdx = slot % cols;
+
+          var x = margin + colIdx * (cardW + gapX);
+          var yTop = pageH - margin - rowIdx * (cardH + gapY);
+          var yBottom = yTop - cardH;
+
+          var ticket = generateTicketBySerial(serial);
+          var serialStr = '#' + String(serial).padStart(3, '0');
+
+          // Marco exterior del cartón
+          if (cfg.isBW) {
+            ops.push('0 0 0 RG 1 1 1 rg 1.35 w');
+          } else {
+            ops.push('0.059 0.090 0.165 RG 1 1 1 rg 1.35 w');
+          }
+          ops.push(x.toFixed(2) + ' ' + yBottom.toFixed(2) + ' ' + cardW.toFixed(2) + ' ' + cardH.toFixed(2) + ' re B');
+
+          // Cabecera interna del cartón
+          var padX = 8.5;
+          var headerH = 20.0;
+          var headerLineY = yTop - headerH;
+
+          ops.push('0.80 0.84 0.88 RG 0.7 w');
+          ops.push((x + padX).toFixed(2) + ' ' + headerLineY.toFixed(2) + ' m ' + (x + cardW - padX).toFixed(2) + ' ' + headerLineY.toFixed(2) + ' l S');
+
+          // Título del evento (izquierda)
+          var titleText = encodePdfWinAnsi(cfg.rawTitle.toUpperCase());
+          ops.push('BT');
+          ops.push('/F2 9 Tf');
+          if (cfg.isBW) {
+            ops.push('0 0 0 rg');
+          } else {
+            ops.push('0.059 0.090 0.165 rg');
+          }
+          ops.push((x + padX).toFixed(2) + ' ' + (yTop - 14.5).toFixed(2) + ' Td');
+          ops.push('(' + titleText + ') Tj');
+          ops.push('ET');
+
+          // Etiqueta de número de serie (derecha)
+          var badgeW = 36.0;
+          var badgeH = 13.5;
+          var badgeX = x + cardW - padX - badgeW;
+          var badgeY = yTop - 16.5;
+
+          if (cfg.isBW) {
+            ops.push('0 0 0 RG 1 1 1 rg 0.85 w');
+          } else {
+            ops.push('0.059 0.090 0.165 RG 0.059 0.090 0.165 rg 0.85 w');
+          }
+          ops.push(badgeX.toFixed(2) + ' ' + badgeY.toFixed(2) + ' ' + badgeW.toFixed(2) + ' ' + badgeH.toFixed(2) + ' re B');
+
+          ops.push('BT');
+          ops.push('/F2 8.2 Tf');
+          if (cfg.isBW) {
+            ops.push('0 0 0 rg');
+          } else {
+            ops.push('0.984 0.749 0.141 rg');
+          }
+          ops.push((badgeX + 6.5).toFixed(2) + ' ' + (badgeY + 3.8).toFixed(2) + ' Td');
+          ops.push('(' + encodePdfWinAnsi(serialStr) + ') Tj');
+          ops.push('ET');
+
+          // Cuadrícula de 2 filas x 5 columnas (10 números)
+          var footerH = 14.0;
+          var gridTop = headerLineY - 5.0;
+          var gridBottom = yBottom + footerH;
+          var gridW = cardW - padX * 2;
+          var gridH = gridTop - gridBottom;
+          var cellGap = 4.2;
+          var cellW = (gridW - cellGap * 4) / 5;
+          var cellH = (gridH - cellGap) / 2;
+
+          for (var gr = 0; gr < 2; gr++) {
+            var rowNums = (gr === 0) ? ticket.row1 : ticket.row2;
+            for (var gc = 0; gc < 5; gc++) {
+              var cx = x + padX + gc * (cellW + cellGap);
+              var cy = gridTop - (gr + 1) * cellH - gr * cellGap;
+
+              if (cfg.isBW) {
+                ops.push('0 0 0 RG 1 1 1 rg 1.0 w');
+              } else {
+                ops.push('0.059 0.090 0.165 RG 1.000 0.984 0.922 rg 1.0 w');
+              }
+              ops.push(cx.toFixed(2) + ' ' + cy.toFixed(2) + ' ' + cellW.toFixed(2) + ' ' + cellH.toFixed(2) + ' re B');
+
+              var numStr = String(rowNums[gc]);
+              var fontSize = 15.5;
+              // Centrado horizontal aproximado para 1 o 2 dígitos en Helvetica-Bold
+              var textWidthEst = numStr.length * (fontSize * 0.56);
+              var tx = cx + (cellW - textWidthEst) / 2;
+              var ty = cy + (cellH - fontSize * 0.72) / 2;
+
+              ops.push('BT');
+              ops.push('/F2 ' + fontSize + ' Tf');
+              if (cfg.isBW) {
+                ops.push('0 0 0 rg');
+              } else {
+                ops.push('0.059 0.090 0.165 rg');
+              }
+              ops.push(tx.toFixed(2) + ' ' + ty.toFixed(2) + ' Td');
+              ops.push('(' + numStr + ') Tj');
+              ops.push('ET');
+            }
+          }
+
+          // Pie del cartón
+          ops.push('BT');
+          ops.push('/F1 6.6 Tf');
+          ops.push('0.35 0.40 0.48 rg');
+          ops.push((x + padX).toFixed(2) + ' ' + (yBottom + 4.8).toFixed(2) + ' Td');
+          ops.push('(' + encodePdfWinAnsi('Linea: 5 en fila  |  Bingo: 10 numeros') + ') Tj');
+          ops.push('ET');
+
+          ops.push('BT');
+          ops.push('/F2 6.8 Tf');
+          ops.push('0.35 0.40 0.48 rg');
+          ops.push((x + cardW - padX - 18).toFixed(2) + ' ' + (yBottom + 4.8).toFixed(2) + ' Td');
+          ops.push('(1-50) Tj');
+          ops.push('ET');
+
+          serial++;
+        }
+
+        ops.push('Q');
+        pageStreams.push(ops.join('\n'));
+      }
+
+      // Construcción binaria exacta de objetos PDF 1.4 y tabla XREF
+      var objects = [];
+      function addObject(content) {
+        objects.push(content);
+        return objects.length; // IDs 1-based
+      }
+
+      var catalogId = addObject(''); // 1
+      var pagesId = addObject('');   // 2
+      var fontRegId = addObject('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'); // 3
+      var fontBoldId = addObject('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'); // 4
+
+      var pageIds = [];
+      for (var sIdx = 0; sIdx < pageStreams.length; sIdx++) {
+        var streamData = pageStreams[sIdx];
+        var contentObjId = addObject(
+          '<< /Length ' + streamData.length + ' >>\nstream\n' + streamData + '\nendstream'
+        );
+        var pageObjId = addObject(
+          '<< /Type /Page /Parent ' + pagesId + ' 0 R ' +
+          '/MediaBox [0 0 ' + pageW.toFixed(2) + ' ' + pageH.toFixed(2) + '] ' +
+          '/Resources << /Font << /F1 ' + fontRegId + ' 0 R /F2 ' + fontBoldId + ' 0 R >> >> ' +
+          '/Contents ' + contentObjId + ' 0 R >>'
+        );
+        pageIds.push(pageObjId);
+      }
+
+      var kidsRefs = pageIds.map(function (id) { return id + ' 0 R'; }).join(' ');
+      objects[catalogId - 1] = '<< /Type /Catalog /Pages ' + pagesId + ' 0 R >>';
+      objects[pagesId - 1] = '<< /Type /Pages /Kids [' + kidsRefs + '] /Count ' + pageIds.length + ' >>';
+
+      var pdfParts = ['%PDF-1.4\n'];
+      var offsets = [0];
+      var currentByteLength = pdfParts[0].length;
+
+      for (var o = 0; o < objects.length; o++) {
+        offsets.push(currentByteLength);
+        var objBlock = (o + 1) + ' 0 obj\n' + objects[o] + '\nendobj\n';
+        pdfParts.push(objBlock);
+        currentByteLength += objBlock.length;
+      }
+
+      var xrefStart = currentByteLength;
+      var xrefLines = ['xref\n0 ' + (objects.length + 1) + '\n'];
+      xrefLines.push('0000000000 65535 f \n');
+      for (var k = 1; k < offsets.length; k++) {
+        var offStr = String(offsets[k]);
+        while (offStr.length < 10) offStr = '0' + offStr;
+        xrefLines.push(offStr + ' 00000 n \n');
+      }
+
+      var trailer =
+        'trailer\n<< /Size ' + (objects.length + 1) + ' /Root ' + catalogId + ' 0 R >>\n' +
+        'startxref\n' + xrefStart + '\n%%EOF';
+
+      var fullPdfString = pdfParts.join('') + xrefLines.join('') + trailer;
+      var byteArr = new Uint8Array(fullPdfString.length);
+      for (var b = 0; b < fullPdfString.length; b++) {
+        byteArr[b] = fullPdfString.charCodeAt(b) & 0xff;
+      }
+
+      return new Blob([byteArr], { type: 'application/pdf' });
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      try {
+        a.click();
+      } catch (e) {}
+      document.body.removeChild(a);
+      return url;
+    }
+
+    function downloadTicketsPDF() {
+      var cfg = getPrintConfig();
+      var pdfBlob = buildVectorTicketsPdfBlob(cfg);
+      var filename = 'cartones_bingo_1_50.pdf';
+      var blobUrl = triggerBlobDownload(pdfBlob, filename);
+
+      var totalPages = Math.ceil(cfg.totalCards / 10);
+      showPrintFeedback(
+        'ok',
+        'PDF generado (' + cfg.totalCards + ' cartones en ' + totalPages + ' hoja' + (totalPages > 1 ? 's' : '') + ' A4). Si tu navegador no inició la descarga automáticamente, usa el botón:',
+        blobUrl,
+        filename
+      );
+    }
+
+    function downloadTicketsHTML() {
+      var cfg = getPrintConfig();
+      var pagesContainer = document.getElementById('a4-pages-container');
+      var pagesMarkup = pagesContainer ? pagesContainer.innerHTML : '';
+
+      var standaloneHtml =
+        '<!DOCTYPE html>\n<html lang="es">\n<head>\n<meta charset="UTF-8" />\n' +
+        '<title>Cartones ' + cfg.escapedTitle + ' (A4)</title>\n' +
+        '<style>\n' +
+        '@page { size: A4 portrait; margin: 8mm; }\n' +
+        '* { box-sizing: border-box; margin: 0; padding: 0; }\n' +
+        'body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }\n' +
+        '.toolbar { background: #0f172a; color: #fff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }\n' +
+        '.toolbar button { background: #f43f5e; color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 14px; }\n' +
+        '.a4-page { width: 210mm; height: 297mm; padding: 8mm; background: #fff; margin: 14px auto; box-shadow: 0 8px 24px rgba(0,0,0,0.12); display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(5, 1fr); gap: 4.5mm; }\n' +
+        '.bingo-ticket { border: 1.6pt solid #0f172a; border-radius: 6px; padding: 2.5mm 3mm; display: flex; flex-direction: column; justify-content: space-between; background: #fff; break-inside: avoid; }\n' +
+        '.ticket-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1pt solid #cbd5e1; padding-bottom: 1.5mm; margin-bottom: 1.5mm; }\n' +
+        '.ticket-event { font-size: 9pt; font-weight: 900; text-transform: uppercase; }\n' +
+        '.ticket-serial { font-family: monospace; font-size: 8.5pt; font-weight: 900; background: #0f172a; color: #fbbf24; padding: 1px 6px; border-radius: 4px; }\n' +
+        '.ticket-grid { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(2, 1fr); gap: 1.8mm; flex: 1; }\n' +
+        '.ticket-cell { border: 1.2pt solid #0f172a; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 16pt; font-weight: 900; background: #fffbeb; }\n' +
+        '.ticket-footer { display: flex; justify-content: space-between; font-size: 6.8pt; font-weight: 700; color: #475569; margin-top: 1.5mm; }\n' +
+        '.a4-page.bw-mode .ticket-serial { background: #fff; color: #000; border: 1pt solid #000; }\n' +
+        '.a4-page.bw-mode .ticket-cell, .a4-page.bw-mode .bingo-ticket { background: #fff; color: #000; border-color: #000; }\n' +
+        '@media print { .no-print { display: none !important; } body { background: #fff; } .a4-page { width: 194mm; height: 280mm; padding: 0; margin: 0; box-shadow: none; gap: 4mm; page-break-after: always; } .a4-page:last-child { page-break-after: auto; } }\n' +
+        '</style>\n</head>\n<body>\n' +
+        '<div class="toolbar no-print"><strong>Cartones ' + cfg.escapedTitle + ' (' + cfg.totalCards + ' cartones · 10 por A4)</strong><button onclick="window.print()">🖨️ Imprimir A4</button></div>\n' +
+        pagesMarkup +
+        '\n</body>\n</html>';
+
+      var htmlBlob = new Blob([standaloneHtml], { type: 'text/html;charset=utf-8' });
+      var filename = 'cartones_bingo_1_50.html';
+      var blobUrl = triggerBlobDownload(htmlBlob, filename);
+
+      showPrintFeedback(
+        'ok',
+        'Archivo HTML de cartones listo. Ábrelo en tu navegador para imprimirlo directamente en tamaño A4:',
+        blobUrl,
+        filename
+      );
+    }
+
+    function handleDirectPrint() {
+      var isSandboxedIframe = false;
+      try {
+        isSandboxedIframe = (window.self !== window.top);
+      } catch (e) {
+        isSandboxedIframe = true;
+      }
+
+      var beforePrintFired = false;
+      var onBeforePrint = function () { beforePrintFired = true; };
+      window.addEventListener('beforeprint', onBeforePrint, { once: true });
+
+      try {
+        window.print();
+      } catch (e) {}
+
+      setTimeout(function () {
+        window.removeEventListener('beforeprint', onBeforePrint);
+        if (!beforePrintFired || isSandboxedIframe) {
+          var cfg = getPrintConfig();
+          var pdfBlob = buildVectorTicketsPdfBlob(cfg);
+          var blobUrl = URL.createObjectURL(pdfBlob);
+          showPrintFeedback(
+            'warn',
+            'Tu navegador o vista previa bloquea la impresión directa (window.print). Hemos preparado el PDF A4 listo para descargar:',
+            blobUrl,
+            'cartones_bingo_1_50.pdf'
+          );
+        }
+      }, 450);
+    }
+
+    /* ==========================================================================
+       9. ATAJOS DE TECLADO E INICIALIZACIÓN INMEDIATA
+       ========================================================================== */
+    document.addEventListener('keydown', function (e) {
+      if (e.code === 'Space') {
+        var activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+        if (activeTag !== 'input' && activeTag !== 'select' && activeTag !== 'textarea') {
+          var gameSec = document.getElementById('section-game');
+          if (gameSec && !gameSec.classList.contains('hidden')) {
+            e.preventDefault();
+            drawNextBall();
+          }
+        }
+      }
+    });
+
+    var appInitialized = false;
+    function initApp() {
+      if (appInitialized) return;
+      appInitialized = true;
+      refillAndShuffleDrum();
+      renderBoard50();
+      renderRecentBalls();
+      renderA4Sheets();
+    }
+
+    // Ejecución inmediata al final del body + respaldo en DOMContentLoaded
+    initApp();
+    document.addEventListener('DOMContentLoaded', initApp);
+
+    /* ==========================================================================
+       10. ESTUDIO DE VOZ PERSONALIZADA: GRABACIÓN, RECORTE DE SILENCIO E INDEXEDDB
+       ========================================================================== */
+    var FAST_VOICE_PIECES = [
+      { key: '1', label: 'uno', hint: 'Di claramente: "uno"' },
+      { key: '2', label: 'dos', hint: 'Di claramente: "dos"' },
+      { key: '3', label: 'tres', hint: 'Di claramente: "tres"' },
+      { key: '4', label: 'cuatro', hint: 'Di claramente: "cuatro"' },
+      { key: '5', label: 'cinco', hint: 'Di claramente: "cinco"' },
+      { key: '6', label: 'seis', hint: 'Di claramente: "seis"' },
+      { key: '7', label: 'siete', hint: 'Di claramente: "siete"' },
+      { key: '8', label: 'ocho', hint: 'Di claramente: "ocho"' },
+      { key: '9', label: 'nueve', hint: 'Di claramente: "nueve"' },
+      { key: '10', label: 'diez', hint: 'Di claramente: "diez"' },
+      { key: '11', label: 'once', hint: 'Di claramente: "once"' },
+      { key: '12', label: 'doce', hint: 'Di claramente: "doce"' },
+      { key: '13', label: 'trece', hint: 'Di claramente: "trece"' },
+      { key: '14', label: 'catorce', hint: 'Di claramente: "catorce"' },
+      { key: '15', label: 'quince', hint: 'Di claramente: "quince"' },
+      { key: 'dieci', label: 'dieci', hint: 'Prefijo para 16-19: "dieci..." (corto)' },
+      { key: '20', label: 'veinte', hint: 'Di claramente: "veinte"' },
+      { key: 'veinti', label: 'veinti', hint: 'Prefijo para 21-29: "veinti..." (corto)' },
+      { key: '30', label: 'treinta', hint: 'Di claramente: "treinta"' },
+      { key: '40', label: 'cuarenta', hint: 'Di claramente: "cuarenta"' },
+      { key: '50', label: 'cincuenta', hint: 'Di claramente: "cincuenta"' },
+      { key: 'y', label: 'y', hint: 'Conector para 31-49: "y" (corto)' }
+    ];
+
+    var customFastBuffers = {};   // key -> AudioBuffer recortado y normalizado
+    var customIndivBuffers = {};  // "1".."50" -> AudioBuffer recortado y normalizado
+    var currentFastIndex = 0;
+    var activeMediaRecorder = null;
+    var activeMicStream = null;
+    var recordedChunks = [];
+    var recordingTarget = null;   // { type: 'fast', key: '...' } | { type: 'indiv', num: 1..50 }
+    var clearConfirmTimer = null;
+
+    // --- Persistencia gratuita en IndexedDB ---
+    function openVoiceDB(callback) {
+      if (!window.indexedDB) {
+        callback(null);
+        return;
+      }
+      try {
+        var req = window.indexedDB.open('Bingo1_50_CustomVoiceDB', 1);
+        req.onupgradeneeded = function (e) {
+          var db = e.target.result;
+          if (!db.objectStoreNames.contains('clips')) {
+            db.createObjectStore('clips', { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = function (e) {
+          callback(e.target.result);
+        };
+        req.onerror = function () {
+          callback(null);
+        };
+      } catch (e) {
+        callback(null);
+      }
+    }
+
+    function saveClipToDB(id, arrayBuffer, mimeType) {
+      openVoiceDB(function (db) {
+        if (!db) return;
+        try {
+          var tx = db.transaction('clips', 'readwrite');
+          var store = tx.objectStore('clips');
+          store.put({ id: id, data: arrayBuffer, mimeType: mimeType || 'audio/webm' });
+        } catch (e) {}
+      });
+    }
+
+    function clearAllClipsFromDB(doneCb) {
+      openVoiceDB(function (db) {
+        if (!db) {
+          if (doneCb) doneCb();
+          return;
+        }
+        try {
+          var tx = db.transaction('clips', 'readwrite');
+          var store = tx.objectStore('clips');
+          var req = store.clear();
+          req.onsuccess = function () { if (doneCb) doneCb(); };
+          req.onerror = function () { if (doneCb) doneCb(); };
+        } catch (e) {
+          if (doneCb) doneCb();
+        }
+      });
+    }
+
+    function loadAllClipsFromDB() {
+      openVoiceDB(function (db) {
+        if (!db) return;
+        try {
+          var tx = db.transaction('clips', 'readonly');
+          var store = tx.objectStore('clips');
+          var req = store.getAll();
+          req.onsuccess = function (e) {
+            var items = e.target.result || [];
+            if (items.length === 0) return;
+            var ctx = getAudioCtx();
+            if (!ctx) return;
+
+            var pending = items.length;
+            items.forEach(function (item) {
+              var copyBuf = item.data.slice(0);
+              ctx.decodeAudioData(copyBuf, function (decoded) {
+                var cleanBuf = trimAndNormalizeAudioBuffer(ctx, decoded);
+                if (item.id.indexOf('fast_') === 0) {
+                  var k = item.id.replace('fast_', '');
+                  customFastBuffers[k] = cleanBuf;
+                } else if (item.id.indexOf('indiv_') === 0) {
+                  var n = item.id.replace('indiv_', '');
+                  customIndivBuffers[n] = cleanBuf;
+                }
+                pending--;
+                if (pending === 0) {
+                  updateStudioUI();
+                  // Si ya está lista la voz personalizada, seleccionarla automáticamente
+                  if (countRecordedFastPieces() === FAST_VOICE_PIECES.length) {
+                    var sel = document.getElementById('voice-engine-select');
+                    if (sel) sel.value = 'custom';
+                  }
+                }
+              }, function () {
+                pending--;
+                if (pending === 0) updateStudioUI();
+              });
+            });
+          };
+        } catch (e) {}
+      });
+    }
+
+    // --- Recorte automático de silencio inicial/final y normalización de volumen ---
+    function trimAndNormalizeAudioBuffer(ctx, buffer) {
+      var channelData = buffer.getChannelData(0);
+      var sampleRate = buffer.sampleRate;
+      var len = channelData.length;
+
+      // Calcular pico máximo
+      var maxAmp = 0;
+      for (var i = 0; i < len; i++) {
+        var absVal = Math.abs(channelData[i]);
+        if (absVal > maxAmp) maxAmp = absVal;
+      }
+      if (maxAmp < 0.005) return buffer;
+
+      var threshold = Math.max(0.015, maxAmp * 0.08);
+      var startIdx = 0;
+      var endIdx = len - 1;
+
+      while (startIdx < len && Math.abs(channelData[startIdx]) < threshold) {
+        startIdx++;
+      }
+      while (endIdx > startIdx && Math.abs(channelData[endIdx]) < threshold) {
+        endIdx--;
+      }
+
+      // Añadir un margen suave de 20ms al inicio y 35ms al final
+      var padStart = Math.floor(sampleRate * 0.02);
+      var padEnd = Math.floor(sampleRate * 0.035);
+      startIdx = Math.max(0, startIdx - padStart);
+      endIdx = Math.min(len - 1, endIdx + padEnd);
+
+      var trimmedLen = Math.max(1, endIdx - startIdx + 1);
+      var outBuffer = ctx.createBuffer(1, trimmedLen, sampleRate);
+      var outData = outBuffer.getChannelData(0);
+      var normGain = Math.min(3.5, 0.88 / maxAmp);
+
+      for (var j = 0; j < trimmedLen; j++) {
+        outData[j] = Math.max(-1, Math.min(1, channelData[startIdx + j] * normGain));
+      }
+      return outBuffer;
+    }
+
+    // --- Descomposición en español del 1 al 50 ---
+    function getFastSequenceKeysForNumber(n) {
+      if (n >= 1 && n <= 15) return [String(n)];
+      if (n >= 16 && n <= 19) return ['dieci', String(n - 10)];
+      if (n === 20) return ['20'];
+      if (n >= 21 && n <= 29) return ['veinti', String(n - 20)];
+      if (n === 30) return ['30'];
+      if (n >= 31 && n <= 39) return ['30', 'y', String(n - 30)];
+      if (n === 40) return ['40'];
+      if (n >= 41 && n <= 49) return ['40', 'y', String(n - 40)];
+      if (n === 50) return ['50'];
+      return [];
+    }
+
+    // --- Reproducción de número con Mi Voz Grabada (individual o concatenada con crossfade) ---
+    function playCustomRecordedNumber(num, onDoneCallback) {
+      var ctx = getAudioCtx();
+      if (!ctx) {
+        if (onDoneCallback) onDoneCallback(false);
+        return;
+      }
+
+      var buffersToPlay = [];
+      var indivBuf = customIndivBuffers[String(num)];
+      if (indivBuf) {
+        buffersToPlay.push(indivBuf);
+      } else {
+        var keys = getFastSequenceKeysForNumber(num);
+        if (keys.length === 0) {
+          if (onDoneCallback) onDoneCallback(false);
+          return;
+        }
+        for (var i = 0; i < keys.length; i++) {
+          var pieceBuf = customFastBuffers[keys[i]];
+          if (!pieceBuf) {
+            if (onDoneCallback) onDoneCallback(false);
+            return;
+          }
+          buffersToPlay.push(pieceBuf);
+        }
+      }
+
+      setSpeakingVisual(true);
+      var now = ctx.currentTime + 0.02;
+      var overlapSec = 0.025; // Crossfade suave de 25ms entre piezas
+      var cursorTime = now;
+
+      for (var b = 0; b < buffersToPlay.length; b++) {
+        var buf = buffersToPlay[b];
+        var src = ctx.createBufferSource();
+        var gainNode = ctx.createGain();
+        src.buffer = buf;
+
+        var startAt = (b === 0) ? cursorTime : Math.max(now, cursorTime - overlapSec);
+        var duration = buf.duration;
+
+        gainNode.gain.setValueAtTime(0.001, startAt);
+        gainNode.gain.linearRampToValueAtTime(masterVolume, startAt + 0.015);
+        gainNode.gain.setValueAtTime(masterVolume, Math.max(startAt + 0.015, startAt + duration - 0.02));
+        gainNode.gain.linearRampToValueAtTime(0.001, startAt + duration);
+
+        src.connect(gainNode);
+        gainNode.connect(ctx.destination);
+        src.start(startAt);
+
+        cursorTime = startAt + duration;
+      }
+
+      var totalMs = Math.max(200, (cursorTime - now) * 1000);
+      setTimeout(function () {
+        setSpeakingVisual(false);
+        if (onDoneCallback) onDoneCallback(true);
+      }, totalMs);
+    }
+
+    // --- Interfaz del Estudio de Voz ---
+    function openVoiceStudio() {
+      stopAutoMode();
+      var modal = document.getElementById('voice-studio-modal');
+      if (modal) modal.classList.remove('hidden');
+      updateStudioUI();
+    }
+
+    function closeVoiceStudio() {
+      stopActiveRecordingIfAny();
+      var modal = document.getElementById('voice-studio-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function activateCustomVoiceAndClose() {
+      var sel = document.getElementById('voice-engine-select');
+      if (sel) sel.value = 'custom';
+      closeVoiceStudio();
+    }
+
+    function switchStudioMode(mode) {
+      stopActiveRecordingIfAny();
+      var tabFast = document.getElementById('studio-tab-fast');
+      var tabIndiv = document.getElementById('studio-tab-indiv');
+      var panelFast = document.getElementById('studio-panel-fast');
+      var panelIndiv = document.getElementById('studio-panel-indiv');
+
+      if (mode === 'indiv') {
+        tabFast.classList.remove('active');
+        tabIndiv.classList.add('active');
+        panelFast.classList.add('hidden');
+        panelIndiv.classList.remove('hidden');
+      } else {
+        tabIndiv.classList.remove('active');
+        tabFast.classList.add('active');
+        panelIndiv.classList.add('hidden');
+        panelFast.classList.remove('hidden');
+      }
+      updateStudioUI();
+    }
+
+    function countRecordedFastPieces() {
+      var count = 0;
+      for (var i = 0; i < FAST_VOICE_PIECES.length; i++) {
+        if (customFastBuffers[FAST_VOICE_PIECES[i].key]) count++;
+      }
+      return count;
+    }
+
+    function updateStudioUI() {
+      var recCount = countRecordedFastPieces();
+      var totalFast = FAST_VOICE_PIECES.length;
+      var pct = Math.round((recCount / totalFast) * 100);
+
+      var summaryEl = document.getElementById('studio-status-summary');
+      var badgeEl = document.getElementById('studio-ready-badge');
+      var fillEl = document.getElementById('studio-progress-fill');
+
+      if (summaryEl) summaryEl.textContent = recCount + ' / ' + totalFast + ' piezas base grabadas';
+      if (fillEl) fillEl.style.width = pct + '%';
+      if (badgeEl) {
+        if (recCount === totalFast) {
+          badgeEl.textContent = '✅ Lista para jugar (1 al 50)';
+          badgeEl.style.color = 'var(--emerald-600)';
+        } else {
+          badgeEl.textContent = 'Faltan ' + (totalFast - recCount) + ' piezas';
+          badgeEl.style.color = 'var(--slate-500)';
+        }
+      }
+
+      // Actualizar Teleprompter Modo Rápido
+      var piece = FAST_VOICE_PIECES[currentFastIndex];
+      var stepEl = document.getElementById('tp-step-label');
+      var wordEl = document.getElementById('tp-word-display');
+      var hintEl = document.getElementById('tp-hint-display');
+      var listenBtn = document.getElementById('btn-fast-listen');
+      var micBtn = document.getElementById('btn-mic-fast');
+      var micIcon = document.getElementById('mic-fast-icon');
+      var micLabel = document.getElementById('mic-fast-label');
+
+      if (stepEl) stepEl.textContent = 'Paso ' + (currentFastIndex + 1) + ' de ' + totalFast;
+      if (wordEl) wordEl.textContent = '« ' + piece.label + ' »';
+      if (hintEl) hintEl.textContent = piece.hint;
+      if (listenBtn) listenBtn.disabled = !customFastBuffers[piece.key];
+
+      var isRecordingThisFast = recordingTarget && recordingTarget.type === 'fast' && recordingTarget.key === piece.key;
+      if (micBtn) {
+        if (isRecordingThisFast) {
+          micBtn.classList.add('recording');
+          micIcon.textContent = '⏹️';
+          micLabel.textContent = 'Grabando... Pulsa para Parar';
+        } else {
+          micBtn.classList.remove('recording');
+          micIcon.textContent = '🎙️';
+          micLabel.textContent = customFastBuffers[piece.key] ? 'Regrabar «' + piece.label + '»' : 'Pulsa para Grabar';
+        }
+      }
+
+      // Renderizar chips de las 22 piezas
+      var chipsGrid = document.getElementById('fast-pieces-grid');
+      if (chipsGrid) {
+        var chipsHtml = '';
+        for (var i = 0; i < FAST_VOICE_PIECES.length; i++) {
+          var p = FAST_VOICE_PIECES[i];
+          var isRec = !!customFastBuffers[p.key];
+          var isCur = (i === currentFastIndex);
+          chipsHtml +=
+            '<button type="button" class="piece-chip' + (isRec ? ' recorded' : '') + (isCur ? ' current' : '') + '" onclick="selectFastPiece(' + i + ')">' +
+              '<span>' + p.label + '</span>' +
+              '<span>' + (isRec ? '✓' : '○') + '</span>' +
+            '</button>';
+        }
+        chipsGrid.innerHTML = chipsHtml;
+      }
+
+      // Renderizar cuadrícula individual 1..50
+      var indivGrid = document.getElementById('indiv-numbers-grid');
+      if (indivGrid) {
+        var indivHtml = '';
+        for (var n = 1; n <= 50; n++) {
+          var hasIndiv = !!customIndivBuffers[String(n)];
+          var isRecNow = recordingTarget && recordingTarget.type === 'indiv' && recordingTarget.num === n;
+          var cls = 'indiv-num-btn' + (hasIndiv ? ' has-rec' : '') + (isRecNow ? ' is-rec-now' : '');
+          var statusTxt = isRecNow ? '⏹️ Parar' : (hasIndiv ? '✓ Grabado' : '🎙️ Grabar');
+          indivHtml +=
+            '<button type="button" class="' + cls + '" onclick="toggleIndivRecording(' + n + ')">' +
+              '<span>' + n + '</span>' +
+              '<small style="font-size:10px; font-weight:700;">' + statusTxt + '</small>' +
+            '</button>';
+        }
+        indivGrid.innerHTML = indivHtml;
+      }
+    }
+
+    function selectFastPiece(idx) {
+      stopActiveRecordingIfAny();
+      currentFastIndex = idx;
+      updateStudioUI();
+      if (customFastBuffers[FAST_VOICE_PIECES[idx].key]) {
+        playCurrentFastPiece();
+      }
+    }
+
+    function stepFastPiece(delta) {
+      stopActiveRecordingIfAny();
+      var next = currentFastIndex + delta;
+      if (next < 0) next = 0;
+      if (next >= FAST_VOICE_PIECES.length) next = FAST_VOICE_PIECES.length - 1;
+      currentFastIndex = next;
+      updateStudioUI();
+    }
+
+    function playCurrentFastPiece() {
+      var piece = FAST_VOICE_PIECES[currentFastIndex];
+      var buf = customFastBuffers[piece.key];
+      var ctx = getAudioCtx();
+      if (!buf || !ctx) return;
+      var src = ctx.createBufferSource();
+      var g = ctx.createGain();
+      src.buffer = buf;
+      g.gain.value = masterVolume;
+      src.connect(g);
+      g.connect(ctx.destination);
+      src.start();
+    }
+
+    function toggleFastRecording() {
+      var piece = FAST_VOICE_PIECES[currentFastIndex];
+      if (recordingTarget && recordingTarget.type === 'fast') {
+        stopActiveRecordingIfAny();
+        return;
+      }
+      startMicRecording({ type: 'fast', key: piece.key });
+    }
+
+    function toggleIndivRecording(num) {
+      if (recordingTarget && recordingTarget.type === 'indiv' && recordingTarget.num === num) {
+        stopActiveRecordingIfAny();
+        return;
+      }
+      stopActiveRecordingIfAny();
+      startMicRecording({ type: 'indiv', num: num });
+    }
+
+    function startMicRecording(target) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        var hintEl = document.getElementById('tp-hint-display');
+        if (hintEl) hintEl.textContent = 'Tu navegador bloquea el micrófono (requiere HTTPS o localhost).';
+        return;
+      }
+
+      getAudioCtx();
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        activeMicStream = stream;
+        recordedChunks = [];
+        recordingTarget = target;
+
+        var options = {};
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported) {
+          if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
+            options.mimeType = 'audio/webm;codecs=opus';
+          } else if (MediaRecorder.isTypeSupported('audio/mp4')) {
+            options.mimeType = 'audio/mp4';
+          }
+        }
+
+        activeMediaRecorder = new MediaRecorder(stream, options);
+        activeMediaRecorder.ondataavailable = function (ev) {
+          if (ev.data && ev.data.size > 0) {
+            recordedChunks.push(ev.data);
+          }
+        };
+
+        activeMediaRecorder.onstop = function () {
+          var capturedTarget = recordingTarget;
+          recordingTarget = null;
+          releaseMicStream();
+
+          var blob = new Blob(recordedChunks, { type: activeMediaRecorder.mimeType || 'audio/webm' });
+          blob.arrayBuffer().then(function (arrBuf) {
+            var ctx = getAudioCtx();
+            if (!ctx) return;
+            var copyForDecode = arrBuf.slice(0);
+            ctx.decodeAudioData(copyForDecode, function (decoded) {
+              var cleanBuf = trimAndNormalizeAudioBuffer(ctx, decoded);
+              if (capturedTarget.type === 'fast') {
+                customFastBuffers[capturedTarget.key] = cleanBuf;
+                saveClipToDB('fast_' + capturedTarget.key, arrBuf, blob.type);
+                // Avanzar automáticamente a la siguiente pieza no grabada o siguiente paso
+                if (currentFastIndex < FAST_VOICE_PIECES.length - 1) {
+                  currentFastIndex++;
+                }
+              } else if (capturedTarget.type === 'indiv') {
+                customIndivBuffers[String(capturedTarget.num)] = cleanBuf;
+                saveClipToDB('indiv_' + capturedTarget.num, arrBuf, blob.type);
+              }
+              updateStudioUI();
+            }, function () {
+              updateStudioUI();
+            });
+          });
+        };
+
+        activeMediaRecorder.start();
+        updateStudioUI();
+      }).catch(function () {
+        recordingTarget = null;
+        var hintEl = document.getElementById('tp-hint-display');
+        if (hintEl) hintEl.textContent = 'Permiso de micrófono denegado. Actívalo en los ajustes del navegador.';
+        updateStudioUI();
+      });
+    }
+
+    function stopActiveRecordingIfAny() {
+      if (activeMediaRecorder && activeMediaRecorder.state !== 'inactive') {
+        try { activeMediaRecorder.stop(); } catch (e) {}
+      } else {
+        recordingTarget = null;
+        releaseMicStream();
+        updateStudioUI();
+      }
+    }
+
+    function releaseMicStream() {
+      if (activeMicStream) {
+        try {
+          activeMicStream.getTracks().forEach(function (t) { t.stop(); });
+        } catch (e) {}
+        activeMicStream = null;
+      }
+    }
+
+    function testRandomCustomNumber() {
+      var rnd = secureRandomInt(50) + 1;
+      var hintEl = document.getElementById('tp-hint-display');
+      if (hintEl) hintEl.textContent = 'Probando número con tu voz: « ' + rnd + ' »';
+      playCustomRecordedNumber(rnd, function (ok) {
+        if (!ok && hintEl) {
+          hintEl.textContent = 'Aún faltan piezas por grabar para decir el ' + rnd + '.';
+        }
+      });
+    }
+
+    function handleClearCustomVoice() {
+      var btn = document.getElementById('btn-clear-custom-voice');
+      if (!btn) return;
+      if (!btn.dataset.confirming) {
+        btn.dataset.confirming = '1';
+        btn.textContent = '⚠️ ¿Seguro? Pulsa de nuevo';
+        clearTimeout(clearConfirmTimer);
+        clearConfirmTimer = setTimeout(function () {
+          delete btn.dataset.confirming;
+          btn.textContent = '🗑️ Borrar grabaciones';
+        }, 3500);
+      } else {
+        clearTimeout(clearConfirmTimer);
+        delete btn.dataset.confirming;
+        btn.textContent = '🗑️ Borrar grabaciones';
+        customFastBuffers = {};
+        customIndivBuffers = {};
+        currentFastIndex = 0;
+        clearAllClipsFromDB(function () {
+          updateStudioUI();
+        });
+      }
+    }
+
+    // Cargar grabaciones guardadas previamente en IndexedDB al arrancar
+    loadAllClipsFromDB();
+
+    /* ==========================================================================
+       11. ESTADO Y FUNCIONES DE PUENTE PARA EL MULTIJUGADOR ONLINE EN TIEMPO REAL
+       ========================================================================== */
+    var onlineState = {
+      ready: false,
+      uid: null,
+      roomCode: null,
+      isHost: false,
+      playerName: '',
+      round: 1,
+      myTicket: null,       // { row1: [...], row2: [...], signature: "..." }
+      markedNumbers: [],    // Números marcados manualmente por el jugador en su móvil
+      roomDrawnBalls: [],
+      lastSpokenRemoteBall: null,
+      lastCelebrationId: null,
+      unsubRoom: null,
+      unsubPlayers: null
+    };
+
+    function generateRandomUniqueTicket(existingSignaturesSet) {
+      var attempts = 0;
+      while (attempts < 400) {
+        attempts++;
+        var row1 = [];
+        var row2 = [];
+        for (var col = 0; col < 5; col++) {
+          var minVal = col * 10 + 1;
+          var pool = [];
+          for (var k = 0; k < 10; k++) pool.push(minVal + k);
+          for (var i = pool.length - 1; i > 0; i--) {
+            var j = secureRandomInt(i + 1);
+            var tmp = pool[i];
+            pool[i] = pool[j];
+            pool[j] = tmp;
+          }
+          var pair = [pool[0], pool[1]].sort(function (a, b) { return a - b; });
+          row1.push(pair[0]);
+          row2.push(pair[1]);
+        }
+        var allSorted = row1.concat(row2).sort(function (a, b) { return a - b; });
+        var sig = allSorted.join('-');
+        if (!existingSignaturesSet || !existingSignaturesSet[sig]) {
+          return {
+            row1: row1,
+            row2: row2,
+            signature: sig
+          };
+        }
+      }
+      // Respaldo garantizado
+      var fallback = generateTicketBySerial(secureRandomInt(999999) + 1);
+      fallback.signature = fallback.row1.concat(fallback.row2).sort(function (a, b) { return a - b; }).join('-');
+      return fallback;
+    }
+
+    function generateRoomCode6() {
+      var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      var code = '';
+      for (var i = 0; i < 6; i++) {
+        code += chars.charAt(secureRandomInt(chars.length));
+      }
+      return code;
+    }
+
+    function showLobbyError(msg) {
+      var el = document.getElementById('online-lobby-error');
+      if (!el) return;
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+      } else {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+    }
+
+    function renderOnlineSectionView() {
+      var lobby = document.getElementById('online-lobby-view');
+      var playerView = document.getElementById('online-player-view');
+      if (!lobby || !playerView) return;
+
+      if (onlineState.roomCode) {
+        lobby.classList.add('hidden');
+        playerView.classList.remove('hidden');
+        renderPlayerTicketUI();
+      } else {
+        playerView.classList.add('hidden');
+        lobby.classList.remove('hidden');
+      }
+    }
+
+    function updateOnlineNavigationBadges() {
+      var tabLbl = document.getElementById('tab-online-label');
+      var hostBanner = document.getElementById('host-room-banner');
+      var hostCodeDisp = document.getElementById('host-room-code-display');
+      var hostRoundDisp = document.getElementById('host-round-num');
+      var backToDrumBtn = document.getElementById('btn-back-to-host-drum');
+      var hostBadge = document.getElementById('player-host-badge');
+
+      if (onlineState.roomCode) {
+        if (tabLbl) tabLbl.textContent = onlineState.isHost ? ('Mi Cartón (' + onlineState.roomCode + ')') : ('Sala ' + onlineState.roomCode);
+        if (onlineState.isHost) {
+          if (hostBanner) hostBanner.classList.remove('hidden');
+          if (hostCodeDisp) hostCodeDisp.textContent = onlineState.roomCode;
+          if (hostRoundDisp) hostRoundDisp.textContent = String(onlineState.round);
+          if (backToDrumBtn) backToDrumBtn.classList.remove('hidden');
+          if (hostBadge) hostBadge.classList.remove('hidden');
+        } else {
+          if (hostBanner) hostBanner.classList.add('hidden');
+          if (backToDrumBtn) backToDrumBtn.classList.add('hidden');
+          if (hostBadge) hostBadge.classList.add('hidden');
+        }
+      } else {
+        if (tabLbl) tabLbl.textContent = 'Jugar Online (Sala)';
+        if (hostBanner) hostBanner.classList.add('hidden');
+        if (backToDrumBtn) backToDrumBtn.classList.add('hidden');
+        if (hostBadge) hostBadge.classList.add('hidden');
+      }
+    }
+
+    function renderPlayerTicketUI() {
+      var codeLbl = document.getElementById('player-room-code-lbl');
+      var roundLbl = document.getElementById('player-round-lbl');
+      var nameLbl = document.getElementById('player-name-lbl');
+      var gridEl = document.getElementById('player-ticket-grid');
+      var statusEl = document.getElementById('player-ticket-status');
+      var latestBallEl = document.getElementById('player-latest-ball');
+      var progressEl = document.getElementById('player-balls-progress');
+      var recentEl = document.getElementById('player-recent-balls');
+
+      if (codeLbl) codeLbl.textContent = onlineState.roomCode || '------';
+      if (roundLbl) roundLbl.textContent = String(onlineState.round);
+      if (nameLbl) nameLbl.textContent = onlineState.playerName || 'Jugador';
+
+      var drawn = onlineState.roomDrawnBalls || [];
+      if (progressEl) progressEl.textContent = drawn.length + ' / 50 bolas';
+      if (latestBallEl) {
+        latestBallEl.textContent = drawn.length > 0 ? String(drawn[drawn.length - 1]) : '--';
+      }
+      if (recentEl) {
+        if (drawn.length === 0) {
+          recentEl.innerHTML = '<span style="font-size:12px; color:var(--slate-500);">Esperando primera bola...</span>';
+        } else {
+          var lastFive = drawn.slice(-5).reverse();
+          recentEl.innerHTML = lastFive.map(function (b, idx) {
+            return '<span class="' + (idx === 0 ? 'mini-ball latest' : 'mini-ball') + '">' + b + '</span>';
+          }).join('');
+        }
+      }
+
+      if (!gridEl) return;
+      if (!onlineState.myTicket) {
+        gridEl.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:18px; color:var(--slate-500); font-weight:700;">Estás en modo solo Anfitrión (sin cartón asignado en esta ronda).</div>';
+        if (statusEl) statusEl.textContent = 'Controlando el bombo de la sala';
+        return;
+      }
+
+      var all10 = onlineState.myTicket.row1.concat(onlineState.myTicket.row2);
+      var html = '';
+      for (var i = 0; i < all10.length; i++) {
+        var n = all10[i];
+        var isMarked = onlineState.markedNumbers.indexOf(n) !== -1;
+        var hasBeenDrawn = drawn.indexOf(n) !== -1;
+        var cls = 'player-num-btn' + (isMarked ? ' marked' : '') + (hasBeenDrawn ? ' drawn-hint' : '');
+        html += '<button type="button" class="' + cls + '" onclick="toggleMarkPlayerNumber(' + n + ')">' + n + '</button>';
+      }
+      gridEl.innerHTML = html;
+
+      if (statusEl) {
+        statusEl.textContent = onlineState.markedNumbers.length + ' / 10 números marcados en tu cartón';
+      }
+    }
+
+    function toggleMarkPlayerNumber(num) {
+      if (!onlineState.myTicket) return;
+      var idx = onlineState.markedNumbers.indexOf(num);
+      if (idx === -1) {
+        onlineState.markedNumbers.push(num);
+      } else {
+        onlineState.markedNumbers.splice(idx, 1);
+      }
+      renderPlayerTicketUI();
+      if (window._savePlayerMarksToFirestore) {
+        window._savePlayerMarksToFirestore();
+      }
+    }
+
+    function copyRoomInviteLink() {
+      if (!onlineState.roomCode) return;
+      var shareUrl = '';
+      try {
+        var urlObj = new URL(window.location.href);
+        urlObj.searchParams.set('sala', onlineState.roomCode);
+        shareUrl = urlObj.toString();
+      } catch (e) {
+        shareUrl = 'Código de Sala Bingo 1-50: ' + onlineState.roomCode;
+      }
+      var shareText = '¡Únete a mi partida de Bingo 1-50! Código de sala: ' + onlineState.roomCode + ' · Enlace: ' + shareUrl;
+
+      var tempInput = document.createElement('textarea');
+      tempInput.value = shareText;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(tempInput);
+
+      var btnLbl = document.getElementById('btn-copy-room-label');
+      if (btnLbl) {
+        btnLbl.textContent = '✅ ¡Copiado! (' + onlineState.roomCode + ')';
+        setTimeout(function () {
+          btnLbl.textContent = 'Copiar Código / Enlace';
+        }, 2600);
+      }
+    }
+
+    // Funciones delegadas al módulo Firebase ES Module inferior
+    function createOnlineRoom() {
+      if (window._fbCreateOnlineRoom) {
+        window._fbCreateOnlineRoom();
+      } else {
+        showLobbyError('El servidor multijugador en la nube no está disponible en este visor local. Abre la app publicada en web para jugar online.');
+      }
+    }
+    function joinOnlineRoom() {
+      if (window._fbJoinOnlineRoom) {
+        window._fbJoinOnlineRoom();
+      } else {
+        showLobbyError('El servidor multijugador en la nube no está disponible en este visor local. Abre la app publicada en web para jugar online.');
+      }
+    }
+    function leaveOnlineRoom() {
+      if (window._fbLeaveOnlineRoom) window._fbLeaveOnlineRoom();
+    }
+    function syncHostRoomState() {
+      if (window._fbSyncHostRoomState) window._fbSyncHostRoomState();
+    }
+    function syncHostCelebration(type, winnerName) {
+      if (window._fbSyncHostCelebration) window._fbSyncHostCelebration(type, winnerName);
+    }
+    function startNewOnlineRound() {
+      if (window._fbStartNewOnlineRound) window._fbStartNewOnlineRound();
+    }
+    function claimOnlinePrize(type) {
+      if (window._fbClaimOnlinePrize) window._fbClaimOnlinePrize(type);
+    }
+  </script>
+
+  <!-- ==========================================================================
+       12. MÓDULO FIREBASE FIRESTORE EN TIEMPO REAL (SINCRONIZACIÓN POR INTERNET)
+       ========================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+      onSnapshot, collection, getDocs
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'bingo-1-50-online';
+    const firebaseConfig = {
+  apiKey: "AIzaSyBvBoLd30doWbretJU2PGXeJseTYTHIcQ4",
+  authDomain: "bingo-lolo.firebaseapp.com",
+  projectId: "bingo-lolo",
+  storageBucket: "bingo-lolo.firebasestorage.app",
+  messagingSenderId: "237655603903",
+  appId: "1:237655603903:web:7b14d26d524716454da40a"
+};
+
+    const statusEl = document.getElementById('online-conn-status');
+
+    if (!firebaseConfig) {
+      if (statusEl) {
+        statusEl.textContent = 'Modo Multijugador listo (requiere configuración de nube activa).';
+        statusEl.style.color = '#d97706';
+      }
+    } else {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      async function initOnlineAuth() {
+        try {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          onlineState.uid = auth.currentUser?.uid || crypto.randomUUID();
+          onlineState.ready = true;
+          if (statusEl) {
+            statusEl.textContent = '✅ Conectado a la nube · Listo para jugar desde cualquier móvil con datos';
+            statusEl.style.color = '#059669';
+          }
+
+          // Detectar si viene código ?sala=XXXXXX en la URL compartida
+          try {
+            const params = new URLSearchParams(window.location.search);
+            const urlSala = params.get('sala');
+            if (urlSala) {
+              const codeInput = document.getElementById('join-code-input');
+              if (codeInput) codeInput.value = urlSala.toUpperCase().slice(0, 6);
+              switchTab('online');
+            }
+          } catch (e) {}
+        } catch (err) {
+          if (statusEl) {
+            statusEl.textContent = '⚠️ Error al conectar con la red: ' + (err.message || 'revisa tu conexión');
+            statusEl.style.color = '#e11d48';
+          }
+        }
+      }
+
+      initOnlineAuth();
+
+      function getRoomDocRef(code) {
+        return doc(db, 'artifacts', appId, 'public', 'data', 'bingo_rooms', code);
+      }
+
+      function getRoomPlayersColRef(code) {
+        return collection(db, 'artifacts', appId, 'public', 'data', 'bingo_room_' + code + '_players');
+      }
+
+      function getPlayerDocRef(code, uid) {
+        return doc(db, 'artifacts', appId, 'public', 'data', 'bingo_room_' + code + '_players', uid);
+      }
+
+      function subscribeToRoom(code) {
+        if (onlineState.unsubRoom) onlineState.unsubRoom();
+        if (onlineState.unsubPlayers) onlineState.unsubPlayers();
+
+        // Escuchar estado general de la sala (bolas cantadas, ronda actual, celebraciones)
+        onlineState.unsubRoom = onSnapshot(getRoomDocRef(code), (snap) => {
+          if (!snap.exists()) {
+            showLobbyError('La sala ' + code + ' ha sido cerrada por el anfitrión.');
+            window._fbLeaveOnlineRoom(true);
+            return;
+          }
+          const data = snap.data();
+          const newRound = data.round || 1;
+          const drawn = Array.isArray(data.drawnBalls) ? data.drawnBalls : [];
+          onlineState.roomDrawnBalls = drawn;
+
+          // Si el anfitrión inició una nueva ronda, generar automáticamente un cartón nuevo exclusivo para este jugador
+          if (newRound !== onlineState.round) {
+            onlineState.round = newRound;
+            onlineState.markedNumbers = [];
+            onlineState.lastSpokenRemoteBall = null;
+            if (!onlineState.isHost || document.getElementById('host-also-plays-chk')?.checked) {
+              assignUniqueTicketForCurrentRound(code, newRound);
+            }
+          }
+
+          // Si somos jugador invitado, actualizar bola visualmente en silencio (la voz solo suena en el dispositivo del anfitrión)
+          if (!onlineState.isHost) {
+            if (drawn.length > 0) {
+              const latest = drawn[drawn.length - 1];
+              if (latest !== onlineState.lastSpokenRemoteBall) {
+                onlineState.lastSpokenRemoteBall = latest;
+              }
+            }
+          }
+
+          // Mostrar avisos sincronizados de Línea o Bingo (sonido solo en el anfitrión)
+          if (data.celebration && data.celebration.id && data.celebration.id !== onlineState.lastCelebrationId) {
+            onlineState.lastCelebrationId = data.celebration.id;
+            const cType = data.celebration.type || 'linea';
+            const cWho = data.celebration.by || 'Un jugador';
+            if (onlineState.isHost) {
+              stopAutoMode();
+              playFanfare(cType);
+            }
+
+            const toast = document.getElementById('celebration-toast');
+            const emoji = document.getElementById('toast-emoji');
+            const title = document.getElementById('toast-title');
+            const sub = document.getElementById('toast-subtitle');
+            if (toast && emoji && title && sub) {
+              emoji.textContent = cType === 'bingo' ? '🏆' : '🎉';
+              title.textContent = cType === 'bingo' ? ('¡BINGO DE ' + cWho.toUpperCase() + '!') : ('¡LÍNEA DE ' + cWho.toUpperCase() + '!');
+              sub.textContent = 'Premio verificado automáticamente en el servidor.';
+              toast.classList.remove('hidden');
+              clearTimeout(toastTimeout);
+              toastTimeout = setTimeout(hideCelebration, 8000);
+            }
+          }
+
+          updateOnlineNavigationBadges();
+          renderPlayerTicketUI();
+        }, (err) => {
+          console.error('Error escuchando sala:', err);
+        });
+
+        // Escuchar lista en vivo de participantes conectados y sus cartones
+        onlineState.unsubPlayers = onSnapshot(getRoomPlayersColRef(code), (snap) => {
+          const members = [];
+          snap.forEach((docSnap) => {
+            members.push({ id: docSnap.id, ...docSnap.data() });
+          });
+
+          const hostCountEl = document.getElementById('host-players-count');
+          const hostListEl = document.getElementById('host-players-list');
+          const playerCountEl = document.getElementById('player-room-count');
+          const playerListEl = document.getElementById('player-room-members-list');
+
+          if (hostCountEl) hostCountEl.textContent = String(members.length);
+          if (playerCountEl) playerCountEl.textContent = String(members.length);
+
+          const chipsHtml = members.map((m) => {
+            const isMe = m.id === onlineState.uid;
+            const hits = Array.isArray(m.markedNumbers) ? m.markedNumbers.length : 0;
+            const roleTag = m.isHost ? '👑 ' : '';
+            const scoreTag = m.hasTicket ? (' · ' + hits + '/10') : ' · Bombo';
+            return '<span class="player-chip' + (isMe ? ' is-me' : '') + '">' +
+              roleTag + escapeHtml(m.name || 'Jugador') + scoreTag +
+            '</span>';
+          }).join('');
+
+          if (hostListEl) hostListEl.innerHTML = chipsHtml;
+          if (playerListEl) playerListEl.innerHTML = chipsHtml;
+        }, (err) => {
+          console.error('Error escuchando jugadores:', err);
+        });
+      }
+
+      async function assignUniqueTicketForCurrentRound(code, roundNum) {
+        if (!onlineState.uid) return;
+        // Leer los cartones actuales de todos los jugadores de la sala para garantizar 0 duplicados
+        const snap = await getDocs(getRoomPlayersColRef(code));
+        const usedSignatures = {};
+        snap.forEach((d) => {
+          const pData = d.data();
+          if (pData && pData.round === roundNum && pData.signature) {
+            usedSignatures[pData.signature] = true;
+          }
+        });
+
+        const uniqueTicket = generateRandomUniqueTicket(usedSignatures);
+        onlineState.myTicket = uniqueTicket;
+        onlineState.markedNumbers = [];
+
+        await setDoc(getPlayerDocRef(code, onlineState.uid), {
+          name: onlineState.playerName,
+          isHost: onlineState.isHost,
+          hasTicket: true,
+          round: roundNum,
+          row1: uniqueTicket.row1,
+          row2: uniqueTicket.row2,
+          signature: uniqueTicket.signature,
+          markedNumbers: [],
+          updatedAt: Date.now()
+        });
+
+        renderPlayerTicketUI();
+      }
+
+      window._fbCreateOnlineRoom = async function () {
+        if (!onlineState.ready || !onlineState.uid) {
+          showLobbyError('Espera un segundo mientras se conecta con el servidor...');
+          return;
+        }
+        showLobbyError('');
+        const hostName = (document.getElementById('host-name-input')?.value || '').trim() || 'Anfitrión';
+        const alsoPlays = !!document.getElementById('host-also-plays-chk')?.checked;
+        const code = generateRoomCode6();
+
+        const btn = document.getElementById('btn-create-room');
+        if (btn) btn.disabled = true;
+
+        try {
+          resetFullGame();
+          await setDoc(getRoomDocRef(code), {
+            code: code,
+            hostUid: onlineState.uid,
+            hostName: hostName,
+            round: 1,
+            drawnBalls: [],
+            celebration: null,
+            createdAt: Date.now()
+          });
+
+          onlineState.roomCode = code;
+          onlineState.isHost = true;
+          onlineState.playerName = hostName;
+          onlineState.round = 1;
+          onlineState.roomDrawnBalls = [];
+
+          if (alsoPlays) {
+            await assignUniqueTicketForCurrentRound(code, 1);
+          } else {
+            onlineState.myTicket = null;
+            await setDoc(getPlayerDocRef(code, onlineState.uid), {
+              name: hostName,
+              isHost: true,
+              hasTicket: false,
+              round: 1,
+              markedNumbers: [],
+              updatedAt: Date.now()
+            });
+          }
+
+          subscribeToRoom(code);
+          updateOnlineNavigationBadges();
+          switchTab('game');
+        } catch (err) {
+          showLobbyError('No se pudo crear la sala: ' + (err.message || 'error de red'));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      };
+
+      window._fbJoinOnlineRoom = async function () {
+        if (!onlineState.ready || !onlineState.uid) {
+          showLobbyError('Espera un segundo mientras se conecta con el servidor...');
+          return;
+        }
+        showLobbyError('');
+        const pName = (document.getElementById('join-name-input')?.value || '').trim();
+        const code = (document.getElementById('join-code-input')?.value || '').trim().toUpperCase();
+
+        if (!pName) {
+          showLobbyError('Escribe tu nombre o apodo antes de entrar.');
+          return;
+        }
+        if (code.length < 4) {
+          showLobbyError('Introduce el código de sala válido (6 caracteres).');
+          return;
+        }
+
+        const btn = document.getElementById('btn-join-room');
+        if (btn) btn.disabled = true;
+
+        try {
+          const roomSnap = await getDoc(getRoomDocRef(code));
+          if (!roomSnap.exists()) {
+            showLobbyError('No existe ninguna partida activa con el código «' + code + '».');
+            if (btn) btn.disabled = false;
+            return;
+          }
+
+          const roomData = roomSnap.data();
+          const currentRound = roomData.round || 1;
+
+          onlineState.roomCode = code;
+          onlineState.isHost = false;
+          onlineState.playerName = pName;
+          onlineState.round = currentRound;
+          onlineState.roomDrawnBalls = Array.isArray(roomData.drawnBalls) ? roomData.drawnBalls : [];
+          onlineState.lastSpokenRemoteBall = onlineState.roomDrawnBalls.length > 0
+            ? onlineState.roomDrawnBalls[onlineState.roomDrawnBalls.length - 1]
+            : null;
+
+          await assignUniqueTicketForCurrentRound(code, currentRound);
+          subscribeToRoom(code);
+          updateOnlineNavigationBadges();
+          renderOnlineSectionView();
+          getAudioCtx();
+        } catch (err) {
+          showLobbyError('Error al entrar en la sala: ' + (err.message || 'revisa tus datos móviles'));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      };
+
+      window._fbLeaveOnlineRoom = async function (silent) {
+        const code = onlineState.roomCode;
+        const uid = onlineState.uid;
+        if (onlineState.unsubRoom) { onlineState.unsubRoom(); onlineState.unsubRoom = null; }
+        if (onlineState.unsubPlayers) { onlineState.unsubPlayers(); onlineState.unsubPlayers = null; }
+
+        onlineState.roomCode = null;
+        onlineState.isHost = false;
+        onlineState.myTicket = null;
+        onlineState.markedNumbers = [];
+        onlineState.roomDrawnBalls = [];
+
+        updateOnlineNavigationBadges();
+        renderOnlineSectionView();
+
+        if (!silent && code && uid) {
+          try {
+            await deleteDoc(getPlayerDocRef(code, uid));
+          } catch (e) {}
+        }
+      };
+
+      window._fbSyncHostRoomState = async function () {
+        if (!onlineState.roomCode || !onlineState.isHost) return;
+        try {
+          await updateDoc(getRoomDocRef(onlineState.roomCode), {
+            drawnBalls: drawnBalls.slice()
+          });
+        } catch (e) {}
+      };
+
+      window._fbSyncHostCelebration = async function (type, winnerName) {
+        if (!onlineState.roomCode || !onlineState.isHost) return;
+        try {
+          await updateDoc(getRoomDocRef(onlineState.roomCode), {
+            celebration: {
+              id: Date.now() + '_' + secureRandomInt(9999),
+              type: type,
+              by: winnerName
+            }
+          });
+        } catch (e) {}
+      };
+
+      window._fbStartNewOnlineRound = async function () {
+        if (!onlineState.roomCode || !onlineState.isHost) return;
+        const nextRound = onlineState.round + 1;
+        onlineState.round = nextRound;
+        onlineState.roomDrawnBalls = [];
+        try {
+          await updateDoc(getRoomDocRef(onlineState.roomCode), {
+            round: nextRound,
+            drawnBalls: [],
+            celebration: null
+          });
+          if (document.getElementById('host-also-plays-chk')?.checked) {
+            await assignUniqueTicketForCurrentRound(onlineState.roomCode, nextRound);
+          }
+          updateOnlineNavigationBadges();
+        } catch (e) {}
+      };
+
+      window._savePlayerMarksToFirestore = async function () {
+        if (!onlineState.roomCode || !onlineState.uid) return;
+        try {
+          await updateDoc(getPlayerDocRef(onlineState.roomCode, onlineState.uid), {
+            markedNumbers: onlineState.markedNumbers.slice(),
+            updatedAt: Date.now()
+          });
+        } catch (e) {}
+      };
+
+      window._fbClaimOnlinePrize = async function (type) {
+        if (!onlineState.roomCode || !onlineState.myTicket) return;
+        const drawn = onlineState.roomDrawnBalls || [];
+        const r1 = onlineState.myTicket.row1;
+        const r2 = onlineState.myTicket.row2;
+
+        // Verificación real contra las bolas que han salido en el bombo de la sala
+        const r1DrawnHits = r1.filter((n) => drawn.indexOf(n) !== -1).length;
+        const r2DrawnHits = r2.filter((n) => drawn.indexOf(n) !== -1).length;
+        const totalDrawnHits = r1DrawnHits + r2DrawnHits;
+
+        const statusEl = document.getElementById('player-ticket-status');
+
+        if (type === 'linea') {
+          if (r1DrawnHits < 5 && r2DrawnHits < 5) {
+            if (statusEl) {
+              statusEl.innerHTML = '<span style="color:var(--coral-600);">⚠️ Aún no tienes 5 números extraídos en una misma fila.</span>';
+            }
+            return;
+          }
+        } else if (type === 'bingo') {
+          if (totalDrawnHits < 10) {
+            if (statusEl) {
+              statusEl.innerHTML = '<span style="color:var(--coral-600);">⚠️ Aún faltan números por salir en el bombo para completar los 10.</span>';
+            }
+            return;
+          }
+        }
+
+        // Si el premio es válido, emitir la celebración en tiempo real a toda la sala
+        try {
+          await updateDoc(getRoomDocRef(onlineState.roomCode), {
+            celebration: {
+              id: Date.now() + '_' + secureRandomInt(9999),
+              type: type,
+              by: onlineState.playerName
+            }
+          });
+        } catch (e) {}
+      };
+    }
+  </script>
+</body>
+</html>
