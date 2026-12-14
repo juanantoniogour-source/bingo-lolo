@@ -1513,9 +1513,6 @@
 </head>
 <body>
 
-  <!-- Elemento de audio HTML5 dedicado para la capa 2 de voz TTS en español -->
-  <audio id="tts-fallback-audio" preload="none" referrerpolicy="no-referrer"></audio>
-
   <!-- CABECERA PRINCIPAL -->
   <header class="app-header no-print">
     <div class="header-inner">
@@ -1644,10 +1641,9 @@
               <div>
                 <label class="field-label" for="voice-engine-select">Motor de Voz</label>
                 <select id="voice-engine-select" class="form-select" onchange="onVoiceEngineChange(this.value)">
-                  <option value="auto" selected>Voz del Sistema (Español)</option>
+                  <option value="system" selected>👩 Voz de Mujer (Español)</option>
+                  <option value="male">👨 Voz de Hombre (Español)</option>
                   <option value="custom">🎙️ Mi Voz Grabada (Local)</option>
-                  <option value="browser">Voz del Navegador (es-ES)</option>
-                  <option value="online">Voz Online Español</option>
                 </select>
               </div>
               <div>
@@ -1820,6 +1816,10 @@
             </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-player-mute-toggle" type="button" class="btn-test-voice" onclick="togglePlayerOnlineMute()">
+              <span id="player-mute-icon">🔊</span>
+              <span id="player-mute-label">Voz Activa</span>
+            </button>
             <button id="btn-back-to-host-drum" type="button" class="btn-test-voice hidden" onclick="switchTab('game')">
               <span>🎱</span>
               <span>Ir al Bombo (Sacar Bolas)</span>
@@ -2063,48 +2063,7 @@
 
   <script>
     /* ==========================================================================
-       0. MANIFIESTO PWA E ICONO SVG INCRUSTADOS (INSTALACIÓN GRATUITA ANDROID/iOS)
-       ========================================================================== */
-    (function setupEmbeddedPWA() {
-      try {
-        var svgIcon =
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
-            '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
-              '<stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#f43f5e"/>' +
-            '</linearGradient></defs>' +
-            '<rect width="512" height="512" rx="112" fill="#0f172a"/>' +
-            '<circle cx="256" cy="256" r="196" fill="url(#g)"/>' +
-            '<circle cx="256" cy="256" r="142" fill="#ffffff"/>' +
-            '<text x="256" y="305" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="156" fill="#0f172a">50</text>' +
-          '</svg>';
-        var iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-
-        var appleLink = document.getElementById('pwa-apple-icon');
-        if (appleLink) appleLink.setAttribute('href', iconDataUrl);
-
-        var manifestObj = {
-          name: 'Bingo 1-50 con Voz y Cartones A4',
-          short_name: 'Bingo 1-50',
-          description: 'Bingo del 1 al 50 con voz en español, grabación de voz propia e impresión de 10 cartones por hoja A4.',
-          start_url: '.',
-          display: 'standalone',
-          orientation: 'portrait',
-          background_color: '#0f172a',
-          theme_color: '#0f172a',
-          icons: [
-            { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-            { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-          ]
-        };
-        var manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        var manifestUrl = URL.createObjectURL(manifestBlob);
-        var manifestLink = document.getElementById('pwa-manifest-link');
-        if (manifestLink) manifestLink.setAttribute('href', manifestUrl);
-      } catch (e) {}
-    })();
-
-    /* ==========================================================================
-       1. ESTADO GLOBAL DE LA APLICACIÓN
+       1. ESTADO GLOBAL DEL JUEGO Y VARIABLES DE AUDIO
        ========================================================================== */
     var TOTAL_NUMBERS = 50;
     var remainingBalls = [];
@@ -2113,14 +2072,13 @@
     var autoIntervalSeconds = 5;
     var isMuted = false;
     var masterVolume = 1.0;
-    var audioCtx = null;
     var cachedVoices = [];
-    var resetConfirmTimeout = null;
     var toastTimeout = null;
-    window._activeUtterance = null;
+    var resetConfirmTimeout = null;
+    var audioCtx = null;
 
     /* ==========================================================================
-       2. MOTOR DE AUDIO WEB AUDIO API (TONO DE BOLA Y FANFARRIAS)
+       2. GENERADOR DE SONIDOS NATIVO (WEB AUDIO API) Y SOPORTE PWA
        ========================================================================== */
     function getAudioCtx() {
       if (!audioCtx) {
@@ -2144,17 +2102,17 @@
         var osc = ctx.createOscillator();
         var gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(660, now);
-        osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
 
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.16 * masterVolume, now + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        gain.gain.linearRampToValueAtTime(0.18 * masterVolume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
 
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.3);
+        osc.stop(now + 0.25);
       } catch (e) {}
     }
 
@@ -2165,26 +2123,27 @@
       try {
         var notes = type === 'bingo'
           ? [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50]
-          : [440, 554.37, 659.25, 880];
+          : [523.25, 659.25, 783.99, 1046.50];
         var now = ctx.currentTime;
-        for (var i = 0; i < notes.length; i++) {
+        notes.forEach(function (freq, idx) {
           var osc = ctx.createOscillator();
           var gain = ctx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(notes[i], now + i * 0.12);
-          gain.gain.setValueAtTime(0.001, now + i * 0.12);
-          gain.gain.linearRampToValueAtTime(0.22 * masterVolume, now + i * 0.12 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.32);
+          var start = now + idx * 0.13;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.22 * masterVolume, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(now + i * 0.12);
-          osc.stop(now + i * 0.12 + 0.34);
-        }
+          osc.start(start);
+          osc.stop(start + 0.3);
+        });
       } catch (e) {}
     }
 
     /* ==========================================================================
-       3. MOTOR DE VOZ INFALIBLE DE DOBLE RESPALDO (DICE ÚNICAMENTE EL NÚMERO)
+       3. MOTOR DE VOZ EN ESPAÑOL (SISTEMA Y VOZ GRABADA LOCAL)
        ========================================================================== */
     function loadSpanishVoices() {
       if (!('speechSynthesis' in window)) return;
@@ -2211,122 +2170,93 @@
       }
     }
 
-    function playOnlineSpanishTTS(numberText) {
-      var audioEl = document.getElementById('tts-fallback-audio');
-      if (!audioEl) return;
-      try {
-        audioEl.pause();
-        audioEl.volume = masterVolume;
-        var encoded = encodeURIComponent(String(numberText));
-        audioEl.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=es&q=' + encoded;
-        audioEl.onplay = function () { setSpeakingVisual(true); };
-        audioEl.onended = function () { setSpeakingVisual(false); };
-        audioEl.onerror = function () { setSpeakingVisual(false); };
-        var playPromise = audioEl.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(function () {
-            setSpeakingVisual(false);
-          });
-        }
-      } catch (e) {
-        setSpeakingVisual(false);
-      }
-    }
-
     function speakNumberOnly(num) {
       if (isMuted) return;
       var nInt = parseInt(num, 10);
       var text = String(nInt).trim();
       var engineSelect = document.getElementById('voice-engine-select');
-      var mode = engineSelect ? engineSelect.value : 'auto';
+      var mode = engineSelect ? engineSelect.value : 'system';
 
-      // Modo Voz Personalizada Grabada por Micrófono
       if (mode === 'custom') {
         playCustomRecordedNumber(nInt, function (playedOk) {
           if (!playedOk) {
-            // Si aún no grabó esa pieza, usar voz del sistema como respaldo transparente
-            speakSystemFallback(text);
+            speakSystemVoice(text, 'system');
           }
         });
         return;
       }
 
-      // Modo Online directo
-      if (mode === 'online') {
-        playOnlineSpanishTTS(text);
-        return;
-      }
-
-      speakSystemFallback(text, mode);
+      speakSystemVoice(text, mode);
     }
 
-    function speakSystemFallback(text, modeOverride) {
-      var mode = modeOverride || 'auto';
-      // Capa 1: Síntesis nativa del navegador (window.speechSynthesis)
+    function speakSystemVoice(text, voiceStyle) {
       var hasSpeech = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
-      if (hasSpeech) {
-        try {
-          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-            window.speechSynthesis.cancel();
+      if (!hasSpeech) return;
+
+      try {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
+        loadSpanishVoices();
+
+        var utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'es-ES';
+        utter.rate = (voiceStyle === 'male') ? 0.92 : 0.96;
+        utter.pitch = (voiceStyle === 'male') ? 0.68 : 1.06;
+        utter.volume = Math.min(1.0, masterVolume);
+
+        if (cachedVoices.length > 0) {
+          var selectedVoice = null;
+          if (voiceStyle === 'male') {
+            var maleKeywords = ['jorge', 'alvaro', 'álvaro', 'pablo', 'enrique', 'raul', 'raúl', 'diego', 'carlos', 'mateo', 'miguel', 'male', 'hombre', 'man'];
+            for (var m = 0; m < cachedVoices.length; m++) {
+              var vNameMale = (cachedVoices[m].name || '').toLowerCase();
+              for (var km = 0; km < maleKeywords.length; km++) {
+                if (vNameMale.indexOf(maleKeywords[km]) !== -1) {
+                  selectedVoice = cachedVoices[m];
+                  break;
+                }
+              }
+              if (selectedVoice) break;
+            }
+          } else {
+            var femaleKeywords = ['helena', 'laura', 'lucia', 'lucía', 'monica', 'mónica', 'paulina', 'conchita', 'elvira', 'ximena', 'sofia', 'sofía', 'google español', 'natural', 'female', 'mujer', 'woman'];
+            for (var f = 0; f < cachedVoices.length; f++) {
+              var vNameFemale = (cachedVoices[f].name || '').toLowerCase();
+              for (var kf = 0; kf < femaleKeywords.length; kf++) {
+                if (vNameFemale.indexOf(femaleKeywords[kf]) !== -1) {
+                  selectedVoice = cachedVoices[f];
+                  break;
+                }
+              }
+              if (selectedVoice) break;
+            }
           }
-          loadSpanishVoices();
-
-          var utter = new SpeechSynthesisUtterance(text);
-          utter.lang = 'es-ES';
-          utter.rate = 0.95;
-          utter.pitch = 1.0;
-          utter.volume = masterVolume;
-
-          if (cachedVoices.length > 0) {
-            var esSpain = null;
+          if (!selectedVoice) {
             for (var i = 0; i < cachedVoices.length; i++) {
               if (cachedVoices[i].lang.toLowerCase() === 'es-es') {
-                esSpain = cachedVoices[i];
+                selectedVoice = cachedVoices[i];
                 break;
               }
             }
-            utter.voice = esSpain || cachedVoices[0];
           }
-
-          var started = false;
-          utter.onstart = function () {
-            started = true;
-            setSpeakingVisual(true);
-          };
-          utter.onend = function () {
-            setSpeakingVisual(false);
-          };
-          utter.onerror = function () {
-            setSpeakingVisual(false);
-            if (mode === 'auto') {
-              playOnlineSpanishTTS(text);
-            }
-          };
-
-          // Guardar referencia global para evitar que el GC corte la locución
-          window._activeUtterance = utter;
-          window.speechSynthesis.speak(utter);
-
-          // En modo automático, si tras 450ms el navegador embebido no disparó onstart, activar Capa 2
-          if (mode === 'auto') {
-            setTimeout(function () {
-              if (!started && !window.speechSynthesis.speaking) {
-                playOnlineSpanishTTS(text);
-              }
-            }, 450);
-          }
-          return;
-        } catch (err) {
-          if (mode === 'auto') {
-            playOnlineSpanishTTS(text);
-          }
-          return;
+          utter.voice = selectedVoice || cachedVoices[0];
         }
-      }
 
-      // Capa 2 de respaldo si speechSynthesis no existe
-      if (mode === 'auto') {
-        playOnlineSpanishTTS(text);
+        utter.onstart = function () {
+          setSpeakingVisual(true);
+        };
+        utter.onend = function () {
+          setSpeakingVisual(false);
+        };
+        utter.onerror = function () {
+          setSpeakingVisual(false);
+        };
+
+        window._activeUtterance = utter;
+        window.speechSynthesis.speak(utter);
+      } catch (err) {
+        setSpeakingVisual(false);
       }
     }
 
@@ -2357,16 +2287,50 @@
       isMuted = !isMuted;
       var btn = document.getElementById('btn-mute');
       if (isMuted) {
-        btn.textContent = 'Voz Silenciada';
-        btn.classList.add('muted');
+        if (btn) {
+          btn.textContent = 'Voz Silenciada';
+          btn.classList.add('muted');
+        }
         if ('speechSynthesis' in window) {
           try { window.speechSynthesis.cancel(); } catch (e) {}
         }
         setSpeakingVisual(false);
       } else {
-        btn.textContent = 'Voz Activa';
-        btn.classList.remove('muted');
+        if (btn) {
+          btn.textContent = 'Voz Activa';
+          btn.classList.remove('muted');
+        }
         getAudioCtx();
+      }
+      syncPlayerMuteButtonUI();
+    }
+
+    function syncPlayerMuteButtonUI() {
+      var pBtn = document.getElementById('btn-player-mute-toggle');
+      var pIcon = document.getElementById('player-mute-icon');
+      var pLbl = document.getElementById('player-mute-label');
+      if (!pBtn) return;
+      if (isMuted) {
+        pBtn.style.backgroundColor = '#fee2e2';
+        pBtn.style.color = '#991b1b';
+        pBtn.style.boxShadow = 'none';
+        if (pIcon) pIcon.textContent = '🔇';
+        if (pLbl) pLbl.textContent = 'Voz Silenciada';
+      } else {
+        pBtn.style.backgroundColor = '';
+        pBtn.style.color = '';
+        pBtn.style.boxShadow = '';
+        if (pIcon) pIcon.textContent = '🔊';
+        if (pLbl) pLbl.textContent = 'Voz Activa';
+      }
+    }
+
+    function togglePlayerOnlineMute() {
+      toggleMute();
+      if (!isMuted && onlineState.roomDrawnBalls && onlineState.roomDrawnBalls.length > 0) {
+        var latest = onlineState.roomDrawnBalls[onlineState.roomDrawnBalls.length - 1];
+        playBallChime();
+        speakNumberOnly(latest);
       }
     }
 
@@ -2375,10 +2339,6 @@
       var pctEl = document.getElementById('volume-pct-text');
       if (pctEl) {
         pctEl.textContent = Math.round(masterVolume * 100) + '%';
-      }
-      var audioEl = document.getElementById('tts-fallback-audio');
-      if (audioEl) {
-        audioEl.volume = masterVolume;
       }
     }
 
@@ -4135,13 +4095,13 @@
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'bingo-1-50-online';
     const firebaseConfig = {
-  apiKey: "AIzaSyBvBoLd30doWbretJU2PGXeJseTYTHIcQ4",
-  authDomain: "bingo-lolo.firebaseapp.com",
-  projectId: "bingo-lolo",
-  storageBucket: "bingo-lolo.firebasestorage.app",
-  messagingSenderId: "237655603903",
-  appId: "1:237655603903:web:7b14d26d524716454da40a"
-};
+      apiKey: "AIzaSyBvBoLd30doWbretJU2PGXeJseTYTHIcQ4",
+      authDomain: "bingo-lolo.firebaseapp.com",
+      projectId: "bingo-lolo",
+      storageBucket: "bingo-lolo.firebasestorage.app",
+      messagingSenderId: "237655603903",
+      appId: "1:237655603903:web:7b14d26d524716454da40a"
+    };
 
     const statusEl = document.getElementById('online-conn-status');
 
@@ -4227,25 +4187,29 @@
             }
           }
 
-          // Si somos jugador invitado, actualizar bola visualmente en silencio (la voz solo suena en el dispositivo del anfitrión)
+          // Si somos jugador invitado, cantar cada número nuevo en voz alta (salvo que haya pulsado Silenciar)
           if (!onlineState.isHost) {
             if (drawn.length > 0) {
               const latest = drawn[drawn.length - 1];
               if (latest !== onlineState.lastSpokenRemoteBall) {
                 onlineState.lastSpokenRemoteBall = latest;
+                playBallChime();
+                speakNumberOnly(latest);
               }
+            } else {
+              onlineState.lastSpokenRemoteBall = null;
             }
           }
 
-          // Mostrar avisos sincronizados de Línea o Bingo (sonido solo en el anfitrión)
+          // Mostrar avisos sincronizados de Línea o Bingo
           if (data.celebration && data.celebration.id && data.celebration.id !== onlineState.lastCelebrationId) {
             onlineState.lastCelebrationId = data.celebration.id;
             const cType = data.celebration.type || 'linea';
             const cWho = data.celebration.by || 'Un jugador';
             if (onlineState.isHost) {
               stopAutoMode();
-              playFanfare(cType);
             }
+            playFanfare(cType);
 
             const toast = document.getElementById('celebration-toast');
             const emoji = document.getElementById('toast-emoji');
