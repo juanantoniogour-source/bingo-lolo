@@ -1905,6 +1905,37 @@
               </div>
             </div>
 
+            <!-- Visor de bola actual para jugadores invitados -->
+            <div id="guest-online-ball-card" class="card ball-card hidden">
+              <div class="ball-header">
+                <span class="label-caps">Bola en Juego</span>
+              </div>
+              <div class="ball-stage">
+                <div class="bingo-ball" style="width:120px; height:120px;">
+                  <div id="guest-online-ball-display" class="bingo-ball-inner" style="width:78px; height:78px; font-size:36px;">--</div>
+                </div>
+              </div>
+              <div id="guest-online-ball-status" class="ball-status-text">Esperando a que el anfitrión saque bola...</div>
+            </div>
+
+            <!-- Cartón interactivo exclusivo del jugador -->
+            <div id="online-my-ticket-card" class="player-ticket-card hidden">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <div>
+                  <div class="label-caps">Tu Cartón Exclusivo</div>
+                  <div id="online-ticket-owner-label" style="font-size:13px; font-weight:800; color:var(--indigo-700);">Jugador</div>
+                </div>
+                <span id="online-ticket-hits-badge" class="brand-badge" style="background:var(--indigo-50); color:var(--indigo-700); border-color:var(--indigo-200);">0 / 10 marcados</span>
+              </div>
+
+              <div id="online-interactive-ticket-grid" class="interactive-ticket-grid"></div>
+
+              <div class="awards-grid" style="margin-top:8px;">
+                <button type="button" class="btn-line" onclick="claimOnlinePrize('LÍNEA')">🎉 ¡LÍNEA!</button>
+                <button type="button" class="btn-bingo" onclick="claimOnlinePrize('BINGO')">🏆 ¡BINGO!</button>
+              </div>
+            </div>
+
             <!-- Lista de participantes conectados -->
             <div class="card">
               <div class="label-caps">Participantes en Sala (<span id="online-players-count">0</span>)</div>
@@ -3499,14 +3530,14 @@
       roomView.classList.remove('hidden');
 
       document.getElementById('active-room-code-text').textContent = onlineState.roomCode;
-      document.getElementById('room-round-badge').textContent = onlineState.round;
-      document.getElementById('room-mode-label').textContent = '1 al ' + onlineState.roomMaxNumbers;
-      document.getElementById('room-role-badge').textContent = onlineState.isHost ? '👑 Anfitrión' : '🎟️ Jugador';
-
-      document.getElementById('host-online-controls-card').classList.toggle('hidden', !onlineState.isHost);
-      document.getElementById('guest-online-ball-card').classList.toggle('hidden', onlineState.isHost);
-      document.getElementById('btn-host-mute-guests').classList.toggle('hidden', !onlineState.isHost);
-      document.getElementById('btn-player-mute-toggle').classList.toggle('hidden', onlineState.isHost);
+      var hostControls = document.getElementById('host-online-controls-card');
+      var guestBallCard = document.getElementById('guest-online-ball-card');
+      var btnHostMute = document.getElementById('btn-host-mute-guests');
+      var btnPlayerMute = document.getElementById('btn-player-mute-toggle');
+      if (hostControls) hostControls.classList.toggle('hidden', !onlineState.isHost);
+      if (guestBallCard) guestBallCard.classList.toggle('hidden', onlineState.isHost);
+      if (btnHostMute) btnHostMute.classList.toggle('hidden', !onlineState.isHost);
+      if (btnPlayerMute) btnPlayerMute.classList.toggle('hidden', onlineState.isHost);
 
       syncHostMuteGuestsButtonUI();
       syncPlayerMuteButtonUI();
@@ -3530,7 +3561,7 @@
       // Cartón del usuario
       var ticketCard = document.getElementById('online-my-ticket-card');
       var ticketGrid = document.getElementById('online-interactive-ticket-grid');
-      if (onlineState.myTicket && Array.isArray(onlineState.myTicket)) {
+      if (ticketCard && ticketGrid && onlineState.myTicket && Array.isArray(onlineState.myTicket)) {
         ticketCard.classList.remove('hidden');
         document.getElementById('online-ticket-owner-label').textContent =
           onlineState.playerName + ' · Ronda #' + onlineState.round;
@@ -3557,7 +3588,7 @@
         });
 
         document.getElementById('online-ticket-hits-badge').textContent = hitsCount + ' / ' + totalNums + ' marcados';
-      } else {
+      } else if (ticketCard) {
         ticketCard.classList.add('hidden');
       }
 
