@@ -1894,41 +1894,14 @@
                   <span>Nueva Ronda (Nuevos Cartones)</span>
                 </button>
               </div>
-            </div>
 
-            <!-- Visor de última bola para invitados -->
-            <div id="guest-online-ball-card" class="card ball-card hidden">
-              <div class="ball-header">
-                <span class="label-caps">Último Número Cantado</span>
-                <span class="brand-badge" style="background:var(--indigo-50); color:var(--indigo-700); border-color:var(--indigo-200);">En Vivo</span>
-              </div>
-              <div class="ball-stage">
-                <div class="bingo-ball" style="width:128px; height:128px;">
-                  <div id="guest-online-ball-display" class="bingo-ball-inner" style="width:84px; height:84px; font-size:40px;">--</div>
+              <!-- Control rápido de Iniciar / Pausar partida automática dentro de la sala -->
+              <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border-light); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <div style="text-align:left;">
+                  <div style="font-size:12px; font-weight:800;">Bombo Automático</div>
+                  <div style="font-size:11px; color:var(--text-muted);">Inicia o pausa sin salir de la sala</div>
                 </div>
-              </div>
-              <div id="guest-online-ball-status" class="ball-status-text">Esperando a que el anfitrión saque bola...</div>
-            </div>
-
-            <!-- Cartón Exclusivo del Jugador en esta Ronda -->
-            <div id="online-my-ticket-card" class="player-ticket-card">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                <div>
-                  <div class="label-caps" style="color:var(--indigo-600);">Tu Cartón Exclusivo</div>
-                  <div id="online-ticket-owner-label" style="font-size:15px; font-weight:900;">Jugador · Ronda #1</div>
-                </div>
-                <span id="online-ticket-hits-badge" class="stat-pill" style="font-size:12px; font-weight:900;">0 / 10 aciertos</span>
-              </div>
-
-              <div id="online-interactive-ticket-grid" class="interactive-ticket-grid"></div>
-
-              <div style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">
-                Toca cada número conforme vaya saliendo para marcarlo.
-              </div>
-
-              <div class="awards-grid">
-                <button type="button" class="btn-line" onclick="claimOnlinePrize('LÍNEA')">🎉 Cantar ¡LÍNEA!</button>
-                <button type="button" class="btn-bingo" onclick="claimOnlinePrize('BINGO')">🏆 Cantar ¡BINGO!</button>
+                <button type="button" id="btn-host-online-auto" class="btn-auto" onclick="toggleAutoPlay()">Iniciar</button>
               </div>
             </div>
 
@@ -2985,9 +2958,14 @@
       } else {
         if (remainingBalls.length === 0) return;
         var btn = document.getElementById('btn-toggle-auto');
+        var hostBtn = document.getElementById('btn-host-online-auto');
         if (btn) {
           btn.textContent = 'Detener';
           btn.classList.add('running');
+        }
+        if (hostBtn) {
+          hostBtn.textContent = 'Pausar';
+          hostBtn.classList.add('running');
         }
         drawNextBall();
         autoTimer = setInterval(function () {
@@ -2997,6 +2975,23 @@
             drawNextBall();
           }
         }, autoIntervalSeconds * 1000);
+      }
+    }
+
+    function stopAutoPlay() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+      var btn = document.getElementById('btn-toggle-auto');
+      var hostBtn = document.getElementById('btn-host-online-auto');
+      if (btn) {
+        btn.textContent = 'Iniciar';
+        btn.classList.remove('running');
+      }
+      if (hostBtn) {
+        hostBtn.textContent = 'Iniciar';
+        hostBtn.classList.remove('running');
       }
     }
 
@@ -3023,6 +3018,7 @@
     }
 
     function triggerCelebration(type, customMsg) {
+      stopAutoPlay();
       playFanfare(type);
       var titleEl = document.getElementById('celebration-title');
       var subEl = document.getElementById('celebration-subtitle');
@@ -3969,6 +3965,8 @@
         // Notificación de Línea o Bingo cantado en la sala
         if (data.celebration && data.celebration.id && data.celebration.id !== onlineState.lastSeenCelebrationId) {
           onlineState.lastSeenCelebrationId = data.celebration.id;
+          // Pausar automáticamente el bombo para el anfitrión y detener el modo automático
+          stopAutoPlay();
           const cType = data.celebration.type || 'BINGO';
           const cText = data.celebration.text || ('¡' + cType + '!');
           if (onlineState.isHost || (!onlineState.guestsVoiceMutedByHost && !isMuted)) {
@@ -4142,6 +4140,7 @@
 
     window._fbAnnounceCelebration = async function (type, text) {
       if (!onlineState.roomCode || !db) return;
+      stopAutoPlay();
       try {
         await updateDoc(getRoomDocRef(onlineState.roomCode), {
           celebration: {
