@@ -246,35 +246,35 @@
     .tab-btn {
       padding: 8px 14px;
       border-radius: var(--radius-sm);
-      font-size: 13px;
-      font-weight: 700;
-      color: #cbd5e1;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .tab-btn:hover {
+    .tab-btn.online-tab {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
       color: #ffffff;
+      border: 1.5px solid #a5b4fc;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.45);
+      font-weight: 900;
+      letter-spacing: 0.01em;
     }
 
-    .tab-btn.active {
-      background-color: var(--amber-500);
-      color: var(--bg-dark);
-      box-shadow: var(--shadow-sm);
+    .tab-btn.online-tab:hover {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #ffffff;
     }
 
     .tab-btn.online-tab.active {
-      background-color: var(--indigo-600);
+      background: linear-gradient(135deg, #4338ca, #6d28d9);
       color: #ffffff;
+      border-color: #fcd34d;
+      box-shadow: 0 0 0 2px rgba(252, 211, 77, 0.45), 0 6px 18px rgba(79, 70, 229, 0.55);
     }
 
     .online-dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      background-color: var(--emerald-500);
+      background-color: #34d399;
       display: inline-block;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.35);
+      animation: pulseAnim 1s infinite alternate;
     }
 
     /* ==========================================================================
@@ -1317,8 +1317,15 @@
     }
 
     .online-icon-box.guest {
-      background-color: var(--indigo-50);
-      color: var(--indigo-700);
+      background-color: var(--indigo-600);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+    }
+
+    .online-guest-card-featured {
+      border: 2.5px solid var(--indigo-600);
+      background: linear-gradient(180deg, #eef2ff 0%, #ffffff 42%);
+      box-shadow: 0 10px 26px rgba(79, 70, 229, 0.16);
     }
 
     .room-code-input {
@@ -1757,6 +1764,32 @@
 
       <!-- LOBBY: Crear sala o Unirse con código -->
       <div id="online-lobby-view" class="online-lobby-grid">
+        <!-- Unirse a Sala (Jugador con datos móviles) — PRIMERO Y DESTACADO -->
+        <div class="card online-guest-card-featured">
+          <div class="online-card-header">
+            <div class="online-icon-box guest">🎟️</div>
+            <div>
+              <h3 style="font-size:18px; font-weight:900; color:var(--indigo-700);">Unirse a una Partida</h3>
+              <p style="font-size:12px; color:var(--text-muted);">Recibirás un cartón aleatorio exclusivo en cada ronda</p>
+            </div>
+          </div>
+
+          <div class="field-group" style="margin-bottom:12px;">
+            <label for="guest-name-input">Tu nombre o apodo</label>
+            <input type="text" id="guest-name-input" placeholder="Ej. Laura" maxlength="22" />
+          </div>
+
+          <div class="field-group" style="margin-bottom:14px;">
+            <label for="join-code-input">Código de la Sala (6 letras/números)</label>
+            <input type="text" id="join-code-input" class="room-code-input" placeholder="ABC123" maxlength="6" />
+          </div>
+
+          <button type="button" id="btn-join-room" class="btn-pdf-primary" style="width:100%; justify-content:center; padding:15px; font-size:16px; background:linear-gradient(135deg, var(--indigo-600), #7c3aed);" onclick="joinOnlineRoom()">
+            <span>📲</span>
+            <span>Entrar y Recibir Cartón Único</span>
+          </button>
+        </div>
+
         <!-- Crear Sala (Anfitrión) -->
         <div class="card">
           <div class="online-card-header">
@@ -1788,32 +1821,6 @@
           <button type="button" id="btn-create-room" class="btn-draw-main" onclick="createOnlineRoom()">
             <span>🚀</span>
             <span>Crear Sala y Obtener Código</span>
-          </button>
-        </div>
-
-        <!-- Unirse a Sala (Jugador con datos móviles) -->
-        <div class="card">
-          <div class="online-card-header">
-            <div class="online-icon-box guest">🎟️</div>
-            <div>
-              <h3 style="font-size:17px; font-weight:900;">Unirse a una Partida</h3>
-              <p style="font-size:12px; color:var(--text-muted);">Recibirás un cartón aleatorio exclusivo en cada ronda</p>
-            </div>
-          </div>
-
-          <div class="field-group" style="margin-bottom:12px;">
-            <label for="guest-name-input">Tu nombre o apodo</label>
-            <input type="text" id="guest-name-input" placeholder="Ej. Laura" maxlength="22" />
-          </div>
-
-          <div class="field-group" style="margin-bottom:14px;">
-            <label for="join-code-input">Código de la Sala (6 letras/números)</label>
-            <input type="text" id="join-code-input" class="room-code-input" placeholder="ABC123" maxlength="6" />
-          </div>
-
-          <button type="button" id="btn-join-room" class="btn-pdf-primary" style="width:100%; justify-content:center; padding:14px; font-size:15px; background:linear-gradient(135deg, var(--indigo-600), var(--indigo-700));" onclick="joinOnlineRoom()">
-            <span>📲</span>
-            <span>Entrar y Recibir Cartón Único</span>
           </button>
         </div>
       </div>
