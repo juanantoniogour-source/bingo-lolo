@@ -3444,6 +3444,8 @@
       guestsVoiceMutedByHost: false,
       lineClaimed: false,
       lineWinnerName: null,
+      bingoClaimed: false,
+      bingoWinnerName: null,
       myTicket: null,
       markedNumbers: [],
       roomDrawnBalls: [],
@@ -3630,6 +3632,21 @@
             lineBtn.title = 'Cantar Línea si tienes 5 números reales en una fila';
           }
         }
+
+        var bingoBtn = document.getElementById('btn-online-bingo');
+        if (bingoBtn) {
+          if (onlineState.bingoClaimed) {
+            bingoBtn.disabled = true;
+            bingoBtn.textContent = '✓ Bingo Cantado';
+            bingoBtn.title = onlineState.bingoWinnerName
+              ? 'Ya cantado por ' + onlineState.bingoWinnerName
+              : 'El bingo ya ha sido cantado en esta ronda';
+          } else {
+            bingoBtn.disabled = false;
+            bingoBtn.textContent = '🏆 ¡BINGO!';
+            bingoBtn.title = 'Cantar Bingo si han salido todos los números de tu cartón';
+          }
+        }
       } else if (ticketCard) {
         ticketCard.classList.add('hidden');
       }
@@ -3796,6 +3813,10 @@
       }
       if (type === 'LÍNEA' && onlineState.lineClaimed) {
         showToast('La línea ya fue cantada' + (onlineState.lineWinnerName ? ' por ' + onlineState.lineWinnerName : '') + '. ¡Ahora solo se puede cantar Bingo!');
+        return;
+      }
+      if (type === 'BINGO' && onlineState.bingoClaimed) {
+        showToast('El bingo ya fue cantado' + (onlineState.bingoWinnerName ? ' por ' + onlineState.bingoWinnerName : '') + '. ¡Espera a la siguiente ronda!');
         return;
       }
       var drawn = onlineState.roomDrawnBalls || [];
@@ -4008,6 +4029,8 @@
         onlineState.guestsVoiceMutedByHost = !!data.muteGuestsVoice;
         onlineState.lineClaimed = !!data.lineClaimed;
         onlineState.lineWinnerName = data.lineWinnerName || null;
+        onlineState.bingoClaimed = !!data.bingoClaimed;
+        onlineState.bingoWinnerName = data.bingoWinnerName || null;
         syncHostMuteGuestsButtonUI();
 
         // Si el anfitrión inició una nueva ronda, generar nuevo cartón exclusivo para este jugador
@@ -4016,6 +4039,8 @@
           onlineState.lastSpokenRemoteBall = null;
           onlineState.lineClaimed = false;
           onlineState.lineWinnerName = null;
+          onlineState.bingoClaimed = false;
+          onlineState.bingoWinnerName = null;
           if (onlineState.myTicket || !onlineState.isHost) {
             await assignUniqueTicketForCurrentRound(
               code,
@@ -4103,6 +4128,8 @@
           muteGuestsVoice: false,
           lineClaimed: false,
           lineWinnerName: null,
+          bingoClaimed: false,
+          bingoWinnerName: null,
           celebration: null,
           createdAt: Date.now()
         });
@@ -4115,6 +4142,8 @@
         onlineState.guestsVoiceMutedByHost = false;
         onlineState.lineClaimed = false;
         onlineState.lineWinnerName = null;
+        onlineState.bingoClaimed = false;
+        onlineState.bingoWinnerName = null;
         onlineState.roomDrawnBalls = [];
         onlineState.myTicket = null;
         onlineState.markedNumbers = [];
@@ -4174,6 +4203,8 @@
         onlineState.guestsVoiceMutedByHost = !!roomData.muteGuestsVoice;
         onlineState.lineClaimed = !!roomData.lineClaimed;
         onlineState.lineWinnerName = roomData.lineWinnerName || null;
+        onlineState.bingoClaimed = !!roomData.bingoClaimed;
+        onlineState.bingoWinnerName = roomData.bingoWinnerName || null;
         onlineState.roomDrawnBalls = Array.isArray(roomData.drawnBalls) ? roomData.drawnBalls : [];
         onlineState.lastSpokenRemoteBall = onlineState.roomDrawnBalls.length > 0
           ? onlineState.roomDrawnBalls[onlineState.roomDrawnBalls.length - 1]
@@ -4219,6 +4250,8 @@
           drawnBalls: [],
           lineClaimed: false,
           lineWinnerName: null,
+          bingoClaimed: false,
+          bingoWinnerName: null,
           celebration: null
         });
         showToast('Ronda #' + nextRound + ' iniciada con nuevos cartones para todos');
@@ -4233,6 +4266,10 @@
         showToast('La línea ya fue cantada en esta ronda');
         return;
       }
+      if (type === 'BINGO' && onlineState.bingoClaimed) {
+        showToast('El bingo ya fue cantado en esta ronda');
+        return;
+      }
       stopAutoPlay();
       try {
         const payload = {
@@ -4245,6 +4282,9 @@
         if (type === 'LÍNEA') {
           payload.lineClaimed = true;
           payload.lineWinnerName = onlineState.playerName || 'Un jugador';
+        } else if (type === 'BINGO') {
+          payload.bingoClaimed = true;
+          payload.bingoWinnerName = onlineState.playerName || 'Un jugador';
         }
         await updateDoc(getRoomDocRef(onlineState.roomCode), payload);
       } catch (e) {}
@@ -4271,6 +4311,8 @@
       onlineState.guestsVoiceMutedByHost = false;
       onlineState.lineClaimed = false;
       onlineState.lineWinnerName = null;
+      onlineState.bingoClaimed = false;
+      onlineState.bingoWinnerName = null;
 
       updateOnlineNavigationBadges();
       renderOnlineSectionView();
