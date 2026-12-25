@@ -1931,8 +1931,8 @@
               <div id="online-interactive-ticket-grid" class="interactive-ticket-grid"></div>
 
               <div class="awards-grid" style="margin-top:8px;">
-                <button type="button" class="btn-line" onclick="claimOnlinePrize('LÍNEA')">🎉 ¡LÍNEA!</button>
-                <button type="button" class="btn-bingo" onclick="claimOnlinePrize('BINGO')">🏆 ¡BINGO!</button>
+                <button type="button" id="btn-online-line" class="btn-line" onclick="claimOnlinePrize('LÍNEA')">🎉 ¡LÍNEA!</button>
+                <button type="button" id="btn-online-bingo" class="btn-bingo" onclick="claimOnlinePrize('BINGO')">🏆 ¡BINGO!</button>
               </div>
             </div>
 
@@ -3416,6 +3416,8 @@
       round: 1,
       roomMaxNumbers: 50,
       guestsVoiceMutedByHost: false,
+      lineClaimed: false,
+      lineWinnerName: null,
       myTicket: null,
       markedNumbers: [],
       roomDrawnBalls: [],
@@ -3573,12 +3575,11 @@
         onlineState.myTicket.forEach(function (row) {
           row.forEach(function (num) {
             var isMarked = onlineState.markedNumbers.indexOf(num) !== -1;
-            var isCalled = drawn.indexOf(num) !== -1;
             if (isMarked) hitsCount++;
 
             var btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'interactive-cell' + (isMarked ? ' marked' : (isCalled ? ' called-hint' : ''));
+            btn.className = 'interactive-cell' + (isMarked ? ' marked' : '');
             btn.textContent = num;
             btn.onclick = function () {
               toggleMarkOnlineNumber(num);
@@ -3588,6 +3589,21 @@
         });
 
         document.getElementById('online-ticket-hits-badge').textContent = hitsCount + ' / ' + totalNums + ' marcados';
+
+        var lineBtn = document.getElementById('btn-online-line');
+        if (lineBtn) {
+          if (onlineState.lineClaimed) {
+            lineBtn.disabled = true;
+            lineBtn.textContent = '✓ Línea Cantada';
+            lineBtn.title = onlineState.lineWinnerName
+              ? 'Ya cantada por ' + onlineState.lineWinnerName
+              : 'La línea ya ha sido cantada en esta ronda';
+          } else {
+            lineBtn.disabled = false;
+            lineBtn.textContent = '🎉 ¡LÍNEA!';
+            lineBtn.title = 'Cantar Línea si tienes 5 números reales en una fila';
+          }
+        }
       } else if (ticketCard) {
         ticketCard.classList.add('hidden');
       }
@@ -3750,6 +3766,10 @@
     function claimOnlinePrize(type) {
       if (!onlineState.myTicket) {
         showToast('No tienes cartón asignado en esta ronda');
+        return;
+      }
+      if (type === 'LÍNEA' && onlineState.lineClaimed) {
+        showToast('La línea ya fue cantada' + (onlineState.lineWinnerName ? ' por ' + onlineState.lineWinnerName : '') + '. ¡Ahora solo se puede cantar Bingo!');
         return;
       }
       var drawn = onlineState.roomDrawnBalls || [];
@@ -3960,12 +3980,16 @@
 
         onlineState.roomMaxNumbers = newMax;
         onlineState.guestsVoiceMutedByHost = !!data.muteGuestsVoice;
+        onlineState.lineClaimed = !!data.lineClaimed;
+        onlineState.lineWinnerName = data.lineWinnerName || null;
         syncHostMuteGuestsButtonUI();
 
         // Si el anfitrión inició una nueva ronda, generar nuevo cartón exclusivo para este jugador
         if (newRound !== onlineState.round) {
           onlineState.round = newRound;
           onlineState.lastSpokenRemoteBall = null;
+          onlineState.lineClaimed = false;
+          onlineState.lineWinnerName = null;
           if (onlineState.myTicket || !onlineState.isHost) {
             await assignUniqueTicketForCurrentRound(
               code,
@@ -4051,6 +4075,8 @@
           round: 1,
           drawnBalls: [],
           muteGuestsVoice: false,
+          lineClaimed: false,
+          lineWinnerName: null,
           celebration: null,
           createdAt: Date.now()
         });
@@ -4061,6 +4087,8 @@
         onlineState.round = 1;
         onlineState.roomMaxNumbers = maxNums;
         onlineState.guestsVoiceMutedByHost = false;
+        onlineState.lineClaimed = false;
+        onlineState.lineWinnerName = null;
         onlineState.roomDrawnBalls = [];
         onlineState.myTicket = null;
         onlineState.markedNumbers = [];
@@ -4118,6 +4146,8 @@
         onlineState.round = roundNum;
         onlineState.roomMaxNumbers = maxNums;
         onlineState.guestsVoiceMutedByHost = !!roomData.muteGuestsVoice;
+        onlineState.lineClaimed = !!roomData.lineClaimed;
+        onlineState.lineWinnerName = roomData.lineWinnerName || null;
         onlineState.roomDrawnBalls = Array.isArray(roomData.drawnBalls) ? roomData.drawnBalls : [];
         onlineState.lastSpokenRemoteBall = onlineState.roomDrawnBalls.length > 0
           ? onlineState.roomDrawnBalls[onlineState.roomDrawnBalls.length - 1]
@@ -4161,6 +4191,8 @@
         await updateDoc(getRoomDocRef(onlineState.roomCode), {
           round: nextRound,
           drawnBalls: [],
+          lineClaimed: false,
+          lineWinnerName: null,
           celebration: null
         });
         showToast('Ronda #' + nextRound + ' iniciada con nuevos cartones para todos');
@@ -4171,15 +4203,24 @@
 
     window._fbAnnounceCelebration = async function (type, text) {
       if (!onlineState.roomCode || !db) return;
+      if (type === 'LÍNEA' && onlineState.lineClaimed) {
+        showToast('La línea ya fue cantada en esta ronda');
+        return;
+      }
       stopAutoPlay();
       try {
-        await updateDoc(getRoomDocRef(onlineState.roomCode), {
+        const payload = {
           celebration: {
             id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             type,
             text
           }
-        });
+        };
+        if (type === 'LÍNEA') {
+          payload.lineClaimed = true;
+          payload.lineWinnerName = onlineState.playerName || 'Un jugador';
+        }
+        await updateDoc(getRoomDocRef(onlineState.roomCode), payload);
       } catch (e) {}
     };
 
@@ -4202,6 +4243,8 @@
       onlineState.roomDrawnBalls = [];
       onlineState.playersList = [];
       onlineState.guestsVoiceMutedByHost = false;
+      onlineState.lineClaimed = false;
+      onlineState.lineWinnerName = null;
 
       updateOnlineNavigationBadges();
       renderOnlineSectionView();
